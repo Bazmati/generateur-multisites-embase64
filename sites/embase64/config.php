@@ -16,6 +16,7 @@ return [
     'host_name'    => 'Embase64 — auto-hébergé',
     'footer_note'  => 'Embase64 — sites statiques et applications Symfony, auto-hébergés en Bretagne.',
     'favicon'      => 'logo-embase64.jpg',
+    'cta' => ['label' => 'Devis gratuit', 'href' => 'mailto:contact@embase64.fr'],
 
     // Palette Atelier (version claire : ivoire dominant, anthracite en texte)
     'theme'        => [
@@ -35,7 +36,7 @@ return [
         ['label' => 'Services',     'slug' => 'services'],
         ['label' => 'Tarifs',       'slug' => 'tarifs'],
         ['label' => 'Réalisations', 'slug' => 'categorie/realisations'],
-        ['label' => 'Contact',      'slug' => 'contact'],
+        
     ],
 
     // Vitrine : pas de sidebar articles

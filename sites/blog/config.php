@@ -13,6 +13,7 @@ return [
     'host_name'    => 'Basile Malin — auto-hébergé',
     'footer_note'  => 'Basile Malin — généré statiquement en PHP, auto-hébergé.',
     'favicon'      => 'favicon.webp',
+    'cta' => ['label' => 'Contact', 'href' => 'mailto:basilemalin@gmx.fr'],
 
     // Thème inchangé : bleu du blog d'origine
     'theme'        => [

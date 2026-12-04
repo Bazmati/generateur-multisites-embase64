@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://basile-malin.fr/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://basile-malin.fr/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://basile-malin.fr/article/geomonkey-ci-github-actions/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://basile-malin.fr/article/geomonkey-pwa/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://basile-malin.fr/article/geomonkey-en-production/</loc><lastmod>2026-11-24</lastmod></url>
-  <url><loc>https://basile-malin.fr/article/geomonkey-emails-en-production/</loc><lastmod>2026-11-24</lastmod></url>
   <url><loc>https://basile-malin.fr/article/geomonkey-gouvernance-voters/</loc><lastmod>2026-11-24</lastmod></url>
   <url><loc>https://basile-malin.fr/article/geomonkey-stripe-webhooks/</loc><lastmod>2026-11-24</lastmod></url>
   <url><loc>https://basile-malin.fr/article/geomonkey-medias-webp/</loc><lastmod>2026-11-24</lastmod></url>
@@ -13,54 +12,51 @@
   <url><loc>https://basile-malin.fr/article/quatre-debian-maintenir-a-jour-proxmox/</loc><lastmod>2026-11-10</lastmod></url>
   <url><loc>https://basile-malin.fr/article/comment-fonctionne-generateur-de-blog/</loc><lastmod>2026-11-02</lastmod></url>
   <url><loc>https://basile-malin.fr/article/generateur-blog-php-pourquoi-seo/</loc><lastmod>2026-11-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/page/2/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/categorie/developpement-web/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/categorie/administration-systeme/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/symfony/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/geomonkey/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/github-actions/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/ci/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/phpunit/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/gitignore/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/twig/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/importmap/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/qualite/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/pwa/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/manifest/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/service-worker/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/webp/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/nginx/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/mobile/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/proxmox/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/lxc/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/deploiement/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/prod/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/email/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/smtp/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/gmx/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/securite/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/voter/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/rbac/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/gouvernance/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/stripe/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/webhook/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/paiement/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/idempotence/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/images/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/intervention-image/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/performance/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/tests/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/ia/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/php/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/projet/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/open-source/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/debian/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/sysadmin/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/sauvegarde/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/blog-statique/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/tutoriel/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/hebergement/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/seo/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/tag/auto-hebergement/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://basile-malin.fr/mentions-legales/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://basile-malin.fr/page/2/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/categorie/developpement-web/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/categorie/administration-systeme/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/symfony/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/geomonkey/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/github-actions/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/ci/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/phpunit/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/gitignore/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/twig/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/importmap/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/qualite/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/pwa/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/manifest/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/service-worker/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/webp/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/nginx/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/mobile/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/proxmox/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/lxc/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/deploiement/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/prod/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/securite/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/voter/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/rbac/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/gouvernance/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/stripe/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/webhook/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/paiement/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/idempotence/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/images/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/intervention-image/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/performance/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/tests/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/ia/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/php/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/projet/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/open-source/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/debian/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/sysadmin/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/sauvegarde/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/blog-statique/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/tutoriel/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/hebergement/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/seo/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/tag/auto-hebergement/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://basile-malin.fr/mentions-legales/</loc><lastmod>2026-12-04</lastmod></url>
 </urlset>

@@ -25,13 +25,6 @@
     <description>La suite promise arrive en retard, et pour de bonnes raisons : la plateforme est passée en production. Rituel de déploiement, conteneur LXC, et les bugs qu&#039;on ne rencontre qu&#039;en conditions réelles.</description>
   </item>
   <item>
-    <title>Géomonkey — envoyer des emails en production, le parcours complet (DSN, GMX, gabarit commun)</title>
-    <link>https://basile-malin.fr/article/geomonkey-emails-en-production/</link>
-    <guid>https://basile-malin.fr/article/geomonkey-emails-en-production/</guid>
-    <pubDate>Tue, 24 Nov 26 00:00:00 +0000</pubDate>
-    <description>Passer d&#039;un dump dans les logs de dev à de vrais emails transactionnels envoyés par un serveur SMTP externe : encodage de mot de passe dans la DSN, pièges GMX, gabarit responsive et sombre partagé par 9 mails.</description>
-  </item>
-  <item>
     <title>Géomonkey — gouvernance d&#039;une asso : Voters Symfony, vice-président, et les droits qu&#039;on ne donne pas</title>
     <link>https://basile-malin.fr/article/geomonkey-gouvernance-voters/</link>
     <guid>https://basile-malin.fr/article/geomonkey-gouvernance-voters/</guid>
@@ -72,5 +65,12 @@
     <guid>https://basile-malin.fr/article/quatre-debian-maintenir-a-jour-proxmox/</guid>
     <pubDate>Tue, 10 Nov 26 00:00:00 +0000</pubDate>
     <description>Mon serveur héberge quatre conteneurs LXC Debian : reverse proxy, blog statique, application Symfony et PostgreSQL. Voici la méthode en trois étages que j&#039;utilise pour les garder à jour et sauvegardés sans surveillance quotidienne.</description>
+  </item>
+  <item>
+    <title>Comment fonctionne mon générateur de blog — et comment l&#039;héberger n&#039;importe où</title>
+    <link>https://basile-malin.fr/article/comment-fonctionne-generateur-de-blog/</link>
+    <guid>https://basile-malin.fr/article/comment-fonctionne-generateur-de-blog/</guid>
+    <pubDate>Mon, 02 Nov 26 00:00:00 +0000</pubDate>
+    <description>Le guide complet de mon générateur de blog statique en PHP pur : architecture du code, frontmatter, conversion WebP, et déploiement sur VPS, hébergement mutualisé, serveur maison ou GitHub Pages.</description>
   </item>
 </channel></rss>
