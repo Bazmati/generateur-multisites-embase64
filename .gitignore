@@ -1,0 +1,10 @@
+# Sorties générées : chaque site produit dans sites/<nom>/dist/
+sites/*/dist/
+
+# Ancien dist/ mono-site (avant la migration multi-sites), au cas où
+/dist/
+
+# Fichiers OS/editor
+.DS_Store
+Thumbs.db
+*.swp

@@ -254,6 +254,18 @@ function site_css(array $theme = []): string
         /* Nav : plus lisible que le fil d'Ariane (plus grande, plus grasse) */
         nav a { color:var(--muted); text-decoration:none; margin-right:1rem; font-size:1.05rem; font-weight:600; }
         nav a:hover { color:var(--accent); }
+        /* Header 3 zones : marque à gauche | nav centrée | CTA à droite */
+        header { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:1rem; }
+        header h1 { margin:0; font-size:1.35rem; }
+        .brand { justify-self:start; }
+        .nav-center { justify-self:center; }
+        .nav-cta { justify-self:end; }
+        /* CTA : fond encre / texte fond — AA sur les deux palettes.
+        Le cuivre n'intervient qu'en bordure au survol, jamais en texte sur ivoire. */
+        .cta { display:inline-block; background:var(--ink); color:var(--bg); text-decoration:none;
+            padding:.45rem 1.1rem; border-radius:8px; font-weight:600; font-size:.95rem;
+            border:2px solid transparent; transition: border-color .25s ease; }
+        .cta:hover { border-color:var(--accent); }
         /* Survol des liens : transition douce vers la couleur d'accent */
         a { transition: color .25s ease, border-color .25s ease, background-color .25s ease; }
         main a:not(.card):not(.tag):hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
@@ -335,6 +347,9 @@ function site_css(array $theme = []): string
         .pagination a:hover { text-decoration:underline; }
         .pagination .disabled { color:color-mix(in srgb, var(--ink) 30%, var(--bg)); }
         @media (max-width:800px) {
+            header { grid-template-columns:1fr auto; row-gap:.4rem; }
+            .nav-center { grid-column:1 / -1; justify-self:start; display:flex; flex-wrap:wrap; gap:.2rem 1rem; }
+            .nav-center a { margin-right:0; }
             .layout { grid-template-columns:1fr; }
             .sidebar { border-left:none; padding-left:0; border-top:1px solid color-mix(in srgb, var(--ink) 20%, var(--bg)); padding-top:1rem; }
             .cards { grid-template-columns:1fr; }
@@ -381,6 +396,18 @@ function layout(string $title, string $description, string $body, array $config,
         ?? '<span>' . htmlspecialchars($config['site_name']) . '</span>';
     $brand_alt  = $config['brand_alt'] ?? 'Logo';
     $nav = menu_html($config['menu'] ?? [], $root);
+    // CTA (zone droite de l'en-tête) : optionnel.
+    // Externe/mailto : ['label' => 'Devis gratuit', 'href' => 'mailto:contact@…']
+    // Interne :        ['label' => 'Contact', 'href' => 'contact/']
+    $cta = '';
+    if (!empty($config['cta'])) {
+        $ctaHref = $config['cta']['href'] ?? '';
+        if (!str_contains($ctaHref, '://') && !str_starts_with($ctaHref, 'mailto:')) {
+            $ctaHref = $root . ltrim($ctaHref, '/');
+        }
+        $cta = '<a class="cta" href="' . htmlspecialchars($ctaHref) . '">'
+            . htmlspecialchars($config['cta']['label'] ?? 'Contact') . '</a>';
+    }
 
     $hasSidebar = trim($sidebar) !== '';
     $sidebar_html = $hasSidebar
@@ -423,10 +450,9 @@ function layout(string $title, string $description, string $body, array $config,
 <body>
 <div class="wrap">
     <header>
-        <h1><a href="{$config['site_url']}/"><img class="logo" src="{$root}assets/{$config['favicon']}" alt="$brand_alt" width="80" height="60"> $brand_html</a></h1>
-        <nav>
-            $nav
-        </nav>
+        <h1 class="brand"><a href="{$config['site_url']}/"><img class="logo" src="{$root}assets/{$config['favicon']}" alt="$brand_alt" width="80" height="60"> $brand_html</a></h1>
+        <nav class="nav-center">$nav</nav>
+        <div class="nav-cta">$cta</div>
     </header>
     <div class="$layoutClass">
     <main>

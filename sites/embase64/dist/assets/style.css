@@ -14,6 +14,18 @@
         /* Nav : plus lisible que le fil d'Ariane (plus grande, plus grasse) */
         nav a { color:var(--muted); text-decoration:none; margin-right:1rem; font-size:1.05rem; font-weight:600; }
         nav a:hover { color:var(--accent); }
+        /* Header 3 zones : marque à gauche | nav centrée | CTA à droite */
+        header { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:1rem; }
+        header h1 { margin:0; font-size:1.35rem; }
+        .brand { justify-self:start; }
+        .nav-center { justify-self:center; }
+        .nav-cta { justify-self:end; }
+        /* CTA : fond encre / texte fond — AA sur les deux palettes.
+        Le cuivre n'intervient qu'en bordure au survol, jamais en texte sur ivoire. */
+        .cta { display:inline-block; background:var(--ink); color:var(--bg); text-decoration:none;
+            padding:.45rem 1.1rem; border-radius:8px; font-weight:600; font-size:.95rem;
+            border:2px solid transparent; transition: border-color .25s ease; }
+        .cta:hover { border-color:var(--accent); }
         /* Survol des liens : transition douce vers la couleur d'accent */
         a { transition: color .25s ease, border-color .25s ease, background-color .25s ease; }
         main a:not(.card):not(.tag):hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
@@ -95,6 +107,9 @@
         .pagination a:hover { text-decoration:underline; }
         .pagination .disabled { color:color-mix(in srgb, var(--ink) 30%, var(--bg)); }
         @media (max-width:800px) {
+            header { grid-template-columns:1fr auto; row-gap:.4rem; }
+            .nav-center { grid-column:1 / -1; justify-self:start; display:flex; flex-wrap:wrap; gap:.2rem 1rem; }
+            .nav-center a { margin-right:0; }
             .layout { grid-template-columns:1fr; }
             .sidebar { border-left:none; padding-left:0; border-top:1px solid color-mix(in srgb, var(--ink) 20%, var(--bg)); padding-top:1rem; }
             .cards { grid-template-columns:1fr; }
