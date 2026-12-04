@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>Embase64 — la base de votre numérique</title>
+  <link>https://embase64.fr/</link>
+  <description>Embase64 : création de sites et applications web sur mesure, hébergement et maintenance sur serveurs propres en Bretagne. Vitré, Fougères, Rennes.</description>
+  <item>
+    <title>GéoMonkey — plateforme associative (en production)</title>
+    <link>https://embase64.fr/article/geomonkey-emails-en-production/</link>
+    <guid>https://embase64.fr/article/geomonkey-emails-en-production/</guid>
+    <pubDate>Tue, 24 Nov 26 00:00:00 +0000</pubDate>
+    <description>Plateforme complète pour une association, espaces membres, gestion d&#039;événements, médias, paiement en ligne, PWA. Symfony, PostgreSQL, plus de 400 tests automatisés, intégration continue</description>
+  </item>
+</channel></rss>

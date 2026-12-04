@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pourquoi j'ai écrit mon propre générateur de blog en PHP pur — Basile Malin — Développeur</title>
+    <meta name="description" content="Un fichier PHP, zéro dépendance, un blog complet avec sitemap, flux RSS et JSON-LD. Retour sur un choix de reconversion qui fait du bien au SEO.">
+    <link rel="canonical" href="https://basile-malin.fr/article/generateur-blog-php-pourquoi-seo/">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Basile Malin","url":"https://basile-malin.fr","email":"mailto:basilemalin@gmx.fr","jobTitle":"Développeur d'applications","sameAs":["https://github.com/bazmati","https://bazmati.github.io/basile-malin-cv-2026/"]}</script>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Pourquoi j'ai écrit mon propre générateur de blog en PHP pur — Basile Malin — Développeur">
+    <meta property="og:description" content="Un fichier PHP, zéro dépendance, un blog complet avec sitemap, flux RSS et JSON-LD. Retour sur un choix de reconversion qui fait du bien au SEO.">
+    <meta property="og:image" content="https://basile-malin.fr/assets/article_guide..jpg">
+    <meta name="twitter:card" content="summary">
+    <link rel="alternate" type="application/rss+xml" href="../../feed.xml" title="Basile Malin — Développeur">
+    <link rel="icon" href="../../assets/favicon.webp" type="image/webp">
+    <link rel="stylesheet" href="../../assets/style.css">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://basile-malin.fr/"},{"@type":"ListItem","position":2,"name":"Accueil","item":"https://basile-malin.fr/"},{"@type":"ListItem","position":3,"name":"Développement web","item":"https://basile-malin.fr/categorie/developpement-web/"},{"@type":"ListItem","position":4,"name":"Pourquoi j'ai écrit mon propre générateur de blog en PHP pur","item":"https://basile-malin.fr/article/generateur-blog-php-pourquoi-seo/"}]}</script>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <h1><a href="https://basile-malin.fr/"><img class="logo" src="../../assets/favicon.webp" alt="Logo — Basile Malin" width="80" height="60"> Basile <span>Malin</span></a></h1>
+        <nav>
+            <a href="../../">Blog</a><a href="https://bazmati.github.io/basile-malin-cv-2026/" rel="noopener">CV</a><a href="https://github.com/bazmati" rel="noopener">GitHub</a><a href="feed.xml">RSS</a>
+        </nav>
+    </header>
+    <div class="layout">
+    <main>
+    <nav class="crumbs"><a href="../../">Accueil</a><span class="sep">›</span><a href="../../">Accueil</a><span class="sep">›</span><a href="../../categorie/developpement-web/">Développement web</a><span class="sep">›</span><span>Pourquoi j&#039;ai écrit mon propre générateur de blog en PHP pur</span></nav><article><h1>Pourquoi j&#039;ai écrit mon propre générateur de blog en PHP pur</h1><p class="meta"><time datetime="2026-11-02">02/11/2026</time></p><img class="hero" src="../../assets/article_guide..jpg" alt="Illustration : ligne de production industriel avec de l&#039;equipement informatique"><p>Quand on se reconvertit du monde industriel vers le développement web, on apprend une chose très vite : les usines n&#039;aiment pas les pièces uniques. Une machine avec des composants propriétaires introuvables, c&#039;est une machine qu&#039;on ne répare pas, qu&#039;on remplace. En informatique, c&#039;est pareil — sauf que le monde du web a tendance à oublier cette leçon.</p>
+
+<p>Alors quand est venu le moment de mettre mon blog en ligne, j&#039;ai regardé les solutions qui s&#039;offraient à moi : WordPress, Hugo, Ghost, Jekyll… Toutes compétentes. Toutes avec leur lot de dépendances, de mises à jour de sécurité, d&#039;extensions à maintenir, de thèmes qui cassent à chaque montée de version.</p>
+
+<p>J&#039;ai fait ce que douze ans de maintenance industrielle m&#039;ont appris : <strong>si la machine peut être simple, fabrique-la simple.</strong></p>
+
+<h2>Un fichier, aucune dépendance</h2>
+
+<p>Mon générateur tient dans un seul `build.php`. Pas de `composer install`, pas de `node_modules`, pas de pipeline de build. Un fichier Markdown par article, une commande :</p>
+
+<pre><code>php build.php
+</code></pre>
+
+<p>Et le dossier `dist/` contient un site complet : page d&#039;accueil, pages d&#039;articles, pagination, pages de catégories et de tags, plan du site, flux RSS, robots.txt.</p>
+
+<h2>Pourquoi c&#039;est intéressant pour le SEO</h2>
+
+<p>On entend souvent que le SEO, c&#039;est du contenu, des mots-clés, du netlinking. C&#039;est vrai. Mais la base technique, celle qui décide si Google peut même <em>lire</em> votre site correctement, elle se joue plus bas — et c&#039;est là qu&#039;un site statique généré sur mesure devient redoutable.</p>
+
+<h3>1\. La vitesse, le nerf de la guerre</h3>
+
+<p>Les Core Web Vitals de Google (LCP, INP, CLS) sont des critères de classement. Un site statique, c&#039;est des fichiers HTML servis directement par Nginx : aucune base de données à interroger, aucun PHP à exécuter à chaque visite, aucun plugin qui charge trois librairies JavaScript. Le poids d&#039;une page se compte en kilo-octets, la réponse en millisecondes sur un serveur maison. Un WordPress moyen, c&#039;est souvent 2 à 4 Mo et plusieurs centaines de millisecondes de plus. Sur un hébergement auto-hébergé derrière une box, cette marge n&#039;est pas un luxe : elle est indispensable.</p>
+
+<h3>2\. Le HTML sémantique, écrit à la main</h3>
+
+<p>Parce que je génère moi-même chaque balise, mon HTML ne contient rien d&#039;inutile. Une hiérarchie de titres propre (`h1` unique, `h2`/`h3` structurés), des attributs `alt` sur toutes les images, des `&lt;time datetime=&quot;...&quot;&gt;` pour les dates, des liens internes en chemins relatifs. Google lit ça comme un grand livre ouvert. Les constructeurs de thèmes, eux, enveloppent chaque site dans des dizaines de `div` et de classes CSS que les moteurs de recherche doivent traverser avant de trouver le contenu.</p>
+
+<h3>3\. Sitemap, flux RSS et robots.txt générés, pas installés</h3>
+
+<p>Le générateur produit `sitemap.xml` automatiquement à chaque build — avec les bonnes URLs, les dates de publication, la configuration prête pour Google Search Console. Le flux `feed.xml` permet aux agrégateurs et lecteurs de suivre le blog, ce qui crée des signaux d&#039;activité réguliers. Le `robots.txt` interdit aux robots ce qui n&#039;a pas à être indexé. Zéro extension à installer, zéro configuration à oublier de cocher dans un back-office : le SEO technique est dans le code, pas dans une case à cocher.</p>
+
+<h3>4\. Le JSON-LD : des données structurées gratuites</h3>
+
+<p>C&#039;est mon coin préféré du générateur. Chaque article embarque un bloc `&lt;script type=&quot;application/ld+json&quot;&gt;` au format `BlogPosting` de schema.org : titre, description, date de publication, auteur, image de couverture, URL canonique. C&#039;est ce qui permet à Google d&#039;afficher les <em>rich snippets</em> — carte enrichie avec image et date dans les résultats de recherche. Sur WordPress, ça demande un plugin (Yoast ou équivalent). Ici, c&#039;est une douzaine de lignes de PHP qui s&#039;adaptent à chaque article.</p>
+
+<h3>5\. La simplicité des URLs</h3>
+
+<p>Mes articles vivent à des adresses comme `/article/mon-sujet/` — courtes, lisibles, stables, sans identifiant numérique ni paramètre. Le générateur crée la page dans un dossier du même nom, Nginx sert le `index.html`, et l&#039;URL ne changera jamais tant que le slug ne change pas. Google adore les URLs stables ; les lecteurs aussi.</p>
+
+<h3>6\. Les images, converties avant même d&#039;arriver sur le serveur</h3>
+
+<p>Le poids d&#039;une page web, c&#039;est en général 60 à 80 % d&#039;images. Mon build redimensionne automatiquement les images source à 1500 px de large et les convertit en WebP — un format 25 à 35 % plus léger que le JPEG à qualité équivalente. Le LCP s&#039;en trouve transformé, surtout sur mobile, où se trouvent la majorité des visites d&#039;un blog.</p>
+
+<h2>La leçon industrielle</h2>
+
+<p>Un générateur de blog statique, ça existe partout — Hugo fait ça très bien, mieux même sur certains points. Mais le vrai gain n&#039;est pas technique : il est dans la compréhension. Chaque balise de mes pages, je sais pourquoi elle est là. Chaque requête HTTP, je sais ce qu&#039;elle coûte. Le jour où mon site rame, ou qu&#039;une page n&#039;apparaît pas dans les résultats de recherche, je peux ouvrir un seul fichier et tout comprendre — comme un technicien qui connaît son schéma électrique par cœur.</p>
+
+<p>C&#039;est la compétence que je veux apporter en tant que développeur : pas seulement savoir <em>utiliser</em> des outils, mais savoir les construire quand la situation le demande. Le SEO n&#039;est pas une case à cocher dans un back-office — c&#039;est une conséquence d&#039;une architecture propre. Et une architecture propre, ça s&#039;apprend.</p>
+
+<p>Le code est disponible sur GitHub : `https://github.com/Bazmati/blog-statique-php`</p>
+<p><a class="tag cat" href="../../categorie/developpement-web/">Développement web</a> <a class="tag" href="../../tag/php/">php</a> <a class="tag" href="../../tag/seo/">seo</a> <a class="tag" href="../../tag/blog-statique/">blog-statique</a> <a class="tag" href="../../tag/auto-hebergement/">auto-hebergement</a></p><p><a href="../../">&larr; Tous les articles</a></p></article><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Pourquoi j'ai écrit mon propre générateur de blog en PHP pur","description":"Un fichier PHP, zéro dépendance, un blog complet avec sitemap, flux RSS et JSON-LD. Retour sur un choix de reconversion qui fait du bien au SEO.","datePublished":"2026-11-02","author":{"@type":"Person","name":"Basile Malin"},"mainEntityOfPage":"https://basile-malin.fr/article/generateur-blog-php-pourquoi-seo/","image":"https://basile-malin.frarticle_guide..jpg"}</script>
+    </main>
+    <aside class="sidebar"><details class="sb-menu" open><summary>Catégories, tags & derniers articles</summary><p><a href="../../">&larr; Tous les articles</a></p><h3>Derniers articles</h3><ul><li><a href="../../article/geomonkey-ci-github-actions/">&quot;Géomonkey — CI GitHub Actions : le récit des 40 erreurs Twig et du piège .gitignore&quot;</a></li><li><a href="../../article/geomonkey-pwa/">Géomonkey — PWA : pourquoi personne n&#039;arrivait à installer l&#039;app alors que tout était en place</a></li><li><a href="../../article/geomonkey-en-production/">Géomonkey en production — quand le vrai déploiement commence après le déploiement</a></li></ul><h3>Catégories</h3><ul><li><a href="../../categorie/developpement-web/">Développement web</a> <span class="meta">(11)</span></li><li><a href="../../categorie/administration-systeme/">Administration système</a> <span class="meta">(1)</span></li></ul><h3>Tags</h3><p><a class="tag" href="../../tag/symfony/">symfony</a><a class="tag" href="../../tag/geomonkey/">geomonkey</a><a class="tag" href="../../tag/github-actions/">github-actions</a><a class="tag" href="../../tag/ci/">ci</a><a class="tag" href="../../tag/phpunit/">phpunit</a><a class="tag" href="../../tag/gitignore/">gitignore</a><a class="tag" href="../../tag/twig/">twig</a><a class="tag" href="../../tag/importmap/">importmap</a><a class="tag" href="../../tag/qualite/">qualite</a><a class="tag" href="../../tag/pwa/">pwa</a><a class="tag" href="../../tag/manifest/">manifest</a><a class="tag" href="../../tag/service-worker/">service-worker</a><a class="tag" href="../../tag/webp/">webp</a><a class="tag" href="../../tag/nginx/">nginx</a><a class="tag" href="../../tag/mobile/">mobile</a><a class="tag" href="../../tag/proxmox/">proxmox</a><a class="tag" href="../../tag/lxc/">lxc</a><a class="tag" href="../../tag/deploiement/">deploiement</a><a class="tag" href="../../tag/prod/">prod</a><a class="tag" href="../../tag/email/">email</a><a class="tag" href="../../tag/smtp/">smtp</a><a class="tag" href="../../tag/gmx/">gmx</a><a class="tag" href="../../tag/securite/">securite</a><a class="tag" href="../../tag/voter/">voter</a><a class="tag" href="../../tag/rbac/">rbac</a><a class="tag" href="../../tag/gouvernance/">gouvernance</a><a class="tag" href="../../tag/stripe/">stripe</a><a class="tag" href="../../tag/webhook/">webhook</a><a class="tag" href="../../tag/paiement/">paiement</a><a class="tag" href="../../tag/idempotence/">idempotence</a><a class="tag" href="../../tag/images/">images</a><a class="tag" href="../../tag/intervention-image/">intervention-image</a><a class="tag" href="../../tag/performance/">performance</a><a class="tag" href="../../tag/tests/">tests</a><a class="tag" href="../../tag/ia/">ia</a><a class="tag" href="../../tag/php/">php</a><a class="tag" href="../../tag/projet/">projet</a><a class="tag" href="../../tag/open-source/">open-source</a><a class="tag" href="../../tag/debian/">debian</a><a class="tag" href="../../tag/sysadmin/">sysadmin</a><a class="tag" href="../../tag/sauvegarde/">sauvegarde</a><a class="tag" href="../../tag/blog-statique/">blog-statique</a><a class="tag" href="../../tag/tutoriel/">tutoriel</a><a class="tag" href="../../tag/hebergement/">hebergement</a><a class="tag" href="../../tag/seo/">seo</a><a class="tag" href="../../tag/auto-hebergement/">auto-hebergement</a></p></details></aside>
+    </div>
+    <script>
+    // Seul JS du site : replie la sidebar en burger sur mobile (état par défaut).
+    if (matchMedia('(max-width:800px)').matches) {
+        document.querySelectorAll('.sb-menu').forEach(function (d) { d.open = false; });
+    }
+    </script>
+    <footer>
+        <nav style="margin-bottom:.6rem">
+            <a href="../../">Blog</a><a href="https://bazmati.github.io/basile-malin-cv-2026/" rel="noopener">CV</a><a href="https://github.com/bazmati" rel="noopener">GitHub</a><a href="feed.xml">RSS</a> ·
+            <a href="../../mentions-legales/">Mentions légales</a>
+        </nav>
+        Basile Malin — généré statiquement en PHP, auto-hébergé.<br>
+        Contact : <a href="mailto:basilemalin@gmx.fr">basilemalin@gmx.fr</a>
+    </footer>
+</div>
+</body>
+</html>

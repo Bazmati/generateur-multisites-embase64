@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Géomonkey : une plateforme web Symfony 8 pour les associations — du besoin réel à la production — Basile Malin — Développeur</title>
+    <meta name="description" content="Pourquoi j'ai développé une plateforme web complète pour une association réelle : gestion des adhérents, événements, galerie photos, paiement Stripe et RGPD. Symfony 8, PHP 8.4, PostgreSQL, hébergée sur Proxmox.">
+    <link rel="canonical" href="https://basile-malin.fr/article/geomonkey-plateforme-symfony8-associations/">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Basile Malin","url":"https://basile-malin.fr","email":"mailto:basilemalin@gmx.fr","jobTitle":"Développeur d'applications","sameAs":["https://github.com/bazmati","https://bazmati.github.io/basile-malin-cv-2026/"]}</script>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Géomonkey : une plateforme web Symfony 8 pour les associations — du besoin réel à la production — Basile Malin — Développeur">
+    <meta property="og:description" content="Pourquoi j'ai développé une plateforme web complète pour une association réelle : gestion des adhérents, événements, galerie photos, paiement Stripe et RGPD. Symfony 8, PHP 8.4, PostgreSQL, hébergée sur Proxmox.">
+    <meta property="og:image" content="https://basile-malin.fr/assets/avatar.jpg">
+    <meta name="twitter:card" content="summary">
+    <link rel="alternate" type="application/rss+xml" href="../../feed.xml" title="Basile Malin — Développeur">
+    <link rel="icon" href="../../assets/favicon.webp" type="image/webp">
+    <link rel="stylesheet" href="../../assets/style.css">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://basile-malin.fr/"},{"@type":"ListItem","position":2,"name":"Accueil","item":"https://basile-malin.fr/"},{"@type":"ListItem","position":3,"name":"Développement web","item":"https://basile-malin.fr/categorie/developpement-web/"},{"@type":"ListItem","position":4,"name":"Géomonkey : une plateforme web Symfony 8 pour les associations — du besoin réel à la production","item":"https://basile-malin.fr/article/geomonkey-plateforme-symfony8-associations/"}]}</script>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <h1><a href="https://basile-malin.fr/"><img class="logo" src="../../assets/favicon.webp" alt="Logo — Basile Malin" width="80" height="60"> Basile <span>Malin</span></a></h1>
+        <nav>
+            <a href="../../">Blog</a><a href="https://bazmati.github.io/basile-malin-cv-2026/" rel="noopener">CV</a><a href="https://github.com/bazmati" rel="noopener">GitHub</a><a href="feed.xml">RSS</a>
+        </nav>
+    </header>
+    <div class="layout">
+    <main>
+    <nav class="crumbs"><a href="../../">Accueil</a><span class="sep">›</span><a href="../../">Accueil</a><span class="sep">›</span><a href="../../categorie/developpement-web/">Développement web</a><span class="sep">›</span><span>Géomonkey : une plateforme web Symfony 8 pour les associations — du besoin réel à la production</span></nav><article><h1>Géomonkey : une plateforme web Symfony 8 pour les associations — du besoin réel à la production</h1><p class="meta"><time datetime="2026-11-10">10/11/2026</time></p><p>Une association qui organise des événements culturels et artisanaux, ça semble simple à gérer. En pratique : des adhérents à suivre, des cotisations à encaisser, des événements à publier, des photos à partager, des pages légales à tenir à jour — et souvent, rien d&#039;autre qu&#039;un tableur partagé et une messagerie pour tenir tout ça ensemble.</p>
+
+<p>Les solutions existantes ne collaient pas au besoin : les SaaS associatifs sont payants et enferment les données, les outils génériques demandent des contorsions, et rien de libre ne couvrait l&#039;ensemble « site vitrine + gestion des adhérents + événements + paiements » dans un seul outil auto-hébergeable.</p>
+
+<p>C&#039;est de ce constat qu&#039;est née <strong>Géomonkey</strong> : une plateforme web complète pour associations, développée seule, de bout en bout — de l&#039;analyse du besoin au déploiement.</p>
+
+<h2>Ce qu&#039;est Géomonkey</h2>
+
+<p>Géomonkey, c&#039;est deux choses dans une même application :</p>
+
+<ul>
+<li><strong>un site vitrine public</strong> : présentation de l&#039;association, événements, blog, galerie photos ;</li>
+<li><strong>un espace de gestion privé</strong> : adhérents, rôles et permissions, événements et participants, contenus.</li>
+</ul>
+
+<p>Côté pile technique, des choix assumés et récents :</p>
+
+<ul>
+<li><strong>Backend</strong> : PHP 8.4, Symfony 8, Doctrine ORM 3 avec migrations versionnées</li>
+<li><strong>Frontend</strong> : Twig, Bootstrap 5.3, Stimulus et Turbo (Symfony UX)</li>
+<li><strong>Base de données</strong> : PostgreSQL</li>
+<li><strong>Images</strong> : Intervention Image — redimensionnement en trois tailles et conversion WebP</li>
+<li><strong>Paiements</strong> : Stripe pour les adhésions en ligne, avec webhook dédié</li>
+</ul>
+
+<p>La V1 est déjà bien avancée : gestion des utilisateurs et des rôles, CRUD des événements et des participants, galerie photos avec traitement d&#039;images, blog, pages de présentation, pages légales (conditions d&#039;adhésion, politique de confidentialité) et consentement RGPD. Une page statique sur <strong>www.geomonkey.fr</strong> présente l&#039;avancement du projet : ce qui est fait, ce qui reste à faire.</p>
+
+<p>Le code est public sur GitHub, et ce n&#039;est pas un hasard : toute personne qui souhaite rejoindre l&#039;association et donner sa patte à la réalisation du projet est la bienvenue. Un projet libre, c&#039;est aussi un projet qui peut vivre sans son auteur.</p>
+
+<h2>Le projet est réel — et c&#039;est ce qui change tout</h2>
+
+<p>Géomonkey n&#039;est pas un projet de démonstration. Elle a été imaginée pour une association réelle, avec de vraies contraintes : des utilisateurs non techniques, des données personnelles à maîtriser, de l&#039;argent qui circule, et un site public qui doit rester accessible.</p>
+
+<p>Un projet réel impose ce qu&#039;un projet d&#039;école ne peut pas simuler : on ne peut pas esquiver le RGPD, on ne peut pas faire « ça marchera en prod », on ne peut pas ignorer ce qui se passe quand un paiement échoue. Chaque décision technique part d&#039;un besoin concret — et c&#039;est cette discipline que ce projet démontre, commit après commit, depuis fin septembre 2026.</p>
+
+<p>Un mot sur la méthode, parce qu&#039;un rythme pareil appelle une question : ce projet a été développé seul, mais <strong>avec l&#039;assistance de l&#039;IA</strong>. L&#039;IA accélère l&#039;écriture, propose des pistes, débloque les points techniques — mais elle ne décide rien : chaque choix d&#039;architecture est tranché après compréhension, chaque ligne est lue et validée avant d&#039;être commitée. Savoir piloter l&#039;IA sans lui déléguer la responsabilité du code, c&#039;est devenu une compétence de développement à part entière. C&#039;est celle-ci qui permet à une personne seule de tenir le rythme d&#039;un projet complet — sans jamais sacrifier la compréhension de ce qu&#039;on livre.</p>
+
+<h2>La fonctionnalité clé : l&#039;adhésion en ligne avec Stripe</h2>
+
+<p>Parmi tout ce que couvre la plateforme, une fonctionnalité résume bien la démarche : <strong>le paiement de l&#039;adhésion en ligne</strong>.</p>
+
+<p>Le besoin : un nouvel adhérent paie sa cotisation sur le site public, et son adhésion doit être activée automatiquement, sans intervention manuelle du trésorier.</p>
+
+<p>La solution : un paiement <strong>Stripe</strong> côté utilisateur, puis un <strong>webhook</strong> — Stripe notifie le serveur de l&#039;application quand le paiement est confirmé, et c&#039;est cette notification, pas le retour du navigateur, qui active l&#039;adhésion. Pourquoi un webhook ? Parce qu&#039;un utilisateur peut fermer son navigateur avant le retour de paiement, parce qu&#039;un paiement peut être confirmé avec un léger délai, et parce que faire confiance au seul navigateur, c&#039;est faire confiance à un client qu&#039;on ne contrôle pas.</p>
+
+<p>Un détail du code suffit à montrer l&#039;esprit de la chose. Toute notification de webhook est vérifiée avant d&#039;être traitée :</p>
+
+<pre><code>$event = \Stripe\Webhook::constructEvent(
+    $payload,
+    $request-&gt;headers-&gt;get(&#039;stripe-signature&#039;),
+    $this-&gt;webhookSecret
+);
+
+if ($event-&gt;type === &#039;checkout.session.completed&#039;) {
+    $session = $event-&gt;data-&gt;object;
+    // Active l&#039;adhésion correspondant à la session de paiement
+    $this-&gt;membershipService-&gt;activateFromCheckout($session);
+}
+</code></pre>
+
+<p>Quelques lignes, mais elles portent une décision : <strong>aucune donnée venant de l&#039;extérieur n&#039;est traitée sans vérification</strong>. La signature du webhook est contrôlée avant tout accès aux données, ce qui empêche quiconque d&#039;appeler l&#039;endpoint en imitant Stripe. L&#039;idempotence des paiements, la gestion des cas d&#039;erreur et les tests associés méritent chacun leur article — ce sera l&#039;objet d&#039;un billet à part dans cette série.</p>
+
+<h3>Pourquoi Stripe — et pourquoi pas un bundle pour tout</h3>
+
+<p>Le choix de Stripe n&#039;est pas un choix de confort, c&#039;est un choix d&#039;architecture. Trois raisons :</p>
+
+<ul>
+<li><strong>Le bundle officiel Symfony</strong> s&#039;intègre proprement dans l&#039;écosystème (configuration, services, tests), plutôt qu&#039;un SDK collé à côté de l&#039;application ;</li>
+<li><strong>La sécurité</strong> : la gestion du paiement, la lutte contre la fraude et la conformité PCI DSS sont le métier de Stripe, pas le mien ;</li>
+<li><strong>Le RGPD</strong> : l&#039;application ne stocke aucun numéro de carte. Les données de paiement sont traitées côté Stripe, ce qui décharge l&#039;association d&#039;un dossier RGPD lourd — un point déterminant pour une petite structure.</li>
+</ul>
+
+<p>Mais la règle n&#039;est pas « un bundle pour tout ». Le traitement des images, par exemple, est fait sans bundle tout intégré : redimensionnement, trois tailles, conversion WebP. Pourquoi l&#039;inverse de Stripe ? Parce que la gestion d&#039;images est <strong>cœur du métier de l&#039;application</strong> et que déléguer cette partie, c&#039;est perdre la main sur un composant critique — et s&#039;exposer à un système qui évolue selon le calendrier d&#039;un tiers, avec ses mises à jour, ses correctifs de sécurité, voire ses failles. Un bundle quand il protège (paiements), du code maîtrisé quand c&#039;est le produit (médias) : c&#039;est cette frontière, redessinée cas par cas, qui fait la qualité d&#039;une architecture.</p>
+
+<h2>Où en est le projet, et quand en production</h2>
+
+<p>L&#039;application a été développée seule, sur un rythme de commits réguliers depuis fin septembre 2026. La <strong>mise en production est prévue pour fin novembre 2026</strong>, hébergée sur un serveur <strong>Proxmox</strong> dans un conteneur <strong>LXC</strong> — pas de Docker ici : l&#039;isolation est déjà assurée au niveau du serveur, et le conteneur LXC garde l&#039;application proche de son système, simple à administrer et légère en ressources.</p>
+
+<p>La feuille de route est déjà tracée :</p>
+
+<ul>
+<li><strong>V1, à finir</strong> : les <strong>dons en ligne</strong> — le paiement Stripe étant opérationnel pour les adhésions, c&#039;est une extension naturelle ;</li>
+<li><strong>V2</strong> : une <strong>boutique de goodies</strong>, une <strong>billeterie</strong> pour les événements, et un <strong>gestionnaire de comptabilité</strong> pensé pour les associations loi 1901 ;</li>
+<li><strong>V3</strong> : les outils <strong>Flyers Generator</strong> et <strong>Ticket Generator</strong> — génération de supports pour les événements.</li>
+</ul>
+
+<h2>Une série d&#039;articles pour aller plus loin</h2>
+
+<p>Cet article est le premier d&#039;une série consacrée à Géomonkey. Les sujets à venir, dans l&#039;ordre :</p>
+
+<p>1\. Architecture et setup : Symfony 8, Docker, Doctrine Migrations — pourquoi ces choix</p>
+
+<p>2\. Sécurité : formulaires, validation, contrôle d&#039;accès, Cloudflare Turnstile, RGPD en pratique</p>
+
+<p>3\. Paiements Stripe en profondeur : webhooks, idempotence, gestion des erreurs</p>
+
+<p>4\. Médias et performance : upload, redimensionnement, conversion WebP</p>
+
+<p>5\. Recherche globale : modal Twig avec Stimulus et Turbo</p>
+
+<p>6\. Tests et qualité : PHPUnit, ce qui est testé et pourquoi</p>
+
+<p>7\. Mise en production : déploiement sur Proxmox en conteneur LXC, sans Docker</p>
+
+<p>Le code est ouvert et consultable sur GitHub : github.com/Bazmati/geomonkey-master. L&#039;avancement du projet est présenté sur www.geomonkey.fr — et si l&#039;envie de participer vous prend, le projet est public pour ça.</p>
+<p><a class="tag cat" href="../../categorie/developpement-web/">Développement web</a> <a class="tag" href="../../tag/php/">php</a> <a class="tag" href="../../tag/symfony/">symfony</a> <a class="tag" href="../../tag/geomonkey/">geomonkey</a> <a class="tag" href="../../tag/projet/">projet</a> <a class="tag" href="../../tag/open-source/">open-source</a> <a class="tag" href="../../tag/stripe/">stripe</a></p><p><a href="../../">&larr; Tous les articles</a></p></article><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Géomonkey : une plateforme web Symfony 8 pour les associations — du besoin réel à la production","description":"Pourquoi j'ai développé une plateforme web complète pour une association réelle : gestion des adhérents, événements, galerie photos, paiement Stripe et RGPD. Symfony 8, PHP 8.4, PostgreSQL, hébergée sur Proxmox.","datePublished":"2026-11-10","author":{"@type":"Person","name":"Basile Malin"},"mainEntityOfPage":"https://basile-malin.fr/article/geomonkey-plateforme-symfony8-associations/","image":null}</script>
+    </main>
+    <aside class="sidebar"><details class="sb-menu" open><summary>Catégories, tags & derniers articles</summary><p><a href="../../">&larr; Tous les articles</a></p><h3>Derniers articles</h3><ul><li><a href="../../article/geomonkey-ci-github-actions/">&quot;Géomonkey — CI GitHub Actions : le récit des 40 erreurs Twig et du piège .gitignore&quot;</a></li><li><a href="../../article/geomonkey-pwa/">Géomonkey — PWA : pourquoi personne n&#039;arrivait à installer l&#039;app alors que tout était en place</a></li><li><a href="../../article/geomonkey-en-production/">Géomonkey en production — quand le vrai déploiement commence après le déploiement</a></li></ul><h3>Catégories</h3><ul><li><a href="../../categorie/developpement-web/">Développement web</a> <span class="meta">(11)</span></li><li><a href="../../categorie/administration-systeme/">Administration système</a> <span class="meta">(1)</span></li></ul><h3>Tags</h3><p><a class="tag" href="../../tag/symfony/">symfony</a><a class="tag" href="../../tag/geomonkey/">geomonkey</a><a class="tag" href="../../tag/github-actions/">github-actions</a><a class="tag" href="../../tag/ci/">ci</a><a class="tag" href="../../tag/phpunit/">phpunit</a><a class="tag" href="../../tag/gitignore/">gitignore</a><a class="tag" href="../../tag/twig/">twig</a><a class="tag" href="../../tag/importmap/">importmap</a><a class="tag" href="../../tag/qualite/">qualite</a><a class="tag" href="../../tag/pwa/">pwa</a><a class="tag" href="../../tag/manifest/">manifest</a><a class="tag" href="../../tag/service-worker/">service-worker</a><a class="tag" href="../../tag/webp/">webp</a><a class="tag" href="../../tag/nginx/">nginx</a><a class="tag" href="../../tag/mobile/">mobile</a><a class="tag" href="../../tag/proxmox/">proxmox</a><a class="tag" href="../../tag/lxc/">lxc</a><a class="tag" href="../../tag/deploiement/">deploiement</a><a class="tag" href="../../tag/prod/">prod</a><a class="tag" href="../../tag/email/">email</a><a class="tag" href="../../tag/smtp/">smtp</a><a class="tag" href="../../tag/gmx/">gmx</a><a class="tag" href="../../tag/securite/">securite</a><a class="tag" href="../../tag/voter/">voter</a><a class="tag" href="../../tag/rbac/">rbac</a><a class="tag" href="../../tag/gouvernance/">gouvernance</a><a class="tag" href="../../tag/stripe/">stripe</a><a class="tag" href="../../tag/webhook/">webhook</a><a class="tag" href="../../tag/paiement/">paiement</a><a class="tag" href="../../tag/idempotence/">idempotence</a><a class="tag" href="../../tag/images/">images</a><a class="tag" href="../../tag/intervention-image/">intervention-image</a><a class="tag" href="../../tag/performance/">performance</a><a class="tag" href="../../tag/tests/">tests</a><a class="tag" href="../../tag/ia/">ia</a><a class="tag" href="../../tag/php/">php</a><a class="tag" href="../../tag/projet/">projet</a><a class="tag" href="../../tag/open-source/">open-source</a><a class="tag" href="../../tag/debian/">debian</a><a class="tag" href="../../tag/sysadmin/">sysadmin</a><a class="tag" href="../../tag/sauvegarde/">sauvegarde</a><a class="tag" href="../../tag/blog-statique/">blog-statique</a><a class="tag" href="../../tag/tutoriel/">tutoriel</a><a class="tag" href="../../tag/hebergement/">hebergement</a><a class="tag" href="../../tag/seo/">seo</a><a class="tag" href="../../tag/auto-hebergement/">auto-hebergement</a></p></details></aside>
+    </div>
+    <script>
+    // Seul JS du site : replie la sidebar en burger sur mobile (état par défaut).
+    if (matchMedia('(max-width:800px)').matches) {
+        document.querySelectorAll('.sb-menu').forEach(function (d) { d.open = false; });
+    }
+    </script>
+    <footer>
+        <nav style="margin-bottom:.6rem">
+            <a href="../../">Blog</a><a href="https://bazmati.github.io/basile-malin-cv-2026/" rel="noopener">CV</a><a href="https://github.com/bazmati" rel="noopener">GitHub</a><a href="feed.xml">RSS</a> ·
+            <a href="../../mentions-legales/">Mentions légales</a>
+        </nav>
+        Basile Malin — généré statiquement en PHP, auto-hébergé.<br>
+        Contact : <a href="mailto:basilemalin@gmx.fr">basilemalin@gmx.fr</a>
+    </footer>
+</div>
+</body>
+</html>

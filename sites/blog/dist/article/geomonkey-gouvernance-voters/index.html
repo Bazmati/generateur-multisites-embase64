@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Géomonkey — gouvernance d'une asso : Voters Symfony, vice-président, et les droits qu'on ne donne pas — Basile Malin — Développeur</title>
+    <meta name="description" content="Qui a le droit de supprimer une photo ? Qui peut changer les paramètres du site ? Comment coder une hiérarchie de bureau fine avec les Voters Symfony, et pourquoi la vraie difficulté n'est pas technique mais humaine.">
+    <link rel="canonical" href="https://basile-malin.fr/article/geomonkey-gouvernance-voters/">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Basile Malin","url":"https://basile-malin.fr","email":"mailto:basilemalin@gmx.fr","jobTitle":"Développeur d'applications","sameAs":["https://github.com/bazmati","https://bazmati.github.io/basile-malin-cv-2026/"]}</script>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Géomonkey — gouvernance d'une asso : Voters Symfony, vice-président, et les droits qu'on ne donne pas — Basile Malin — Développeur">
+    <meta property="og:description" content="Qui a le droit de supprimer une photo ? Qui peut changer les paramètres du site ? Comment coder une hiérarchie de bureau fine avec les Voters Symfony, et pourquoi la vraie difficulté n'est pas technique mais humaine.">
+    <meta property="og:image" content="https://basile-malin.fr/assets/gouvernance-geomonkey.webp">
+    <meta name="twitter:card" content="summary">
+    <link rel="alternate" type="application/rss+xml" href="../../feed.xml" title="Basile Malin — Développeur">
+    <link rel="icon" href="../../assets/favicon.webp" type="image/webp">
+    <link rel="stylesheet" href="../../assets/style.css">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://basile-malin.fr/"},{"@type":"ListItem","position":2,"name":"Accueil","item":"https://basile-malin.fr/"},{"@type":"ListItem","position":3,"name":"Développement web","item":"https://basile-malin.fr/categorie/developpement-web/"},{"@type":"ListItem","position":4,"name":"Géomonkey — gouvernance d'une asso : Voters Symfony, vice-président, et les droits qu'on ne donne pas","item":"https://basile-malin.fr/article/geomonkey-gouvernance-voters/"}]}</script>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <h1><a href="https://basile-malin.fr/"><img class="logo" src="../../assets/favicon.webp" alt="Logo — Basile Malin" width="80" height="60"> Basile <span>Malin</span></a></h1>
+        <nav>
+            <a href="../../">Blog</a><a href="https://bazmati.github.io/basile-malin-cv-2026/" rel="noopener">CV</a><a href="https://github.com/bazmati" rel="noopener">GitHub</a><a href="feed.xml">RSS</a>
+        </nav>
+    </header>
+    <div class="layout">
+    <main>
+    <nav class="crumbs"><a href="../../">Accueil</a><span class="sep">›</span><a href="../../">Accueil</a><span class="sep">›</span><a href="../../categorie/developpement-web/">Développement web</a><span class="sep">›</span><span>Géomonkey — gouvernance d&#039;une asso : Voters Symfony, vice-président, et les droits qu&#039;on ne donne pas</span></nav><article><h1>Géomonkey — gouvernance d&#039;une asso : Voters Symfony, vice-président, et les droits qu&#039;on ne donne pas</h1><p class="meta"><time datetime="2026-11-24">24/11/2026</time></p><img class="hero" src="../../assets/gouvernance-geomonkey.webp" alt="Illustration : silhouette de singe gardien devant une porte de coffre à niveaux de serrures multiples"><h2>La question qui ne se pose jamais trop tôt</h2>
+
+<p>Dans un projet solo, la gestion des droits est un problème abstrait : un seul développeur, un seul super-administrateur, et tout va bien. Puis l&#039;application part en production dans une vraie association — et le président se connecte pour la première fois. La question arrive immédiatement : <em>et le vice-président, il peut faire quoi exactement ?</em></p>
+
+<p>C&#039;est le sujet de cet article : comment coder une hiérarchie de bureau fine avec Symfony, et surtout comment trancher des permissions qui sont d&#039;abord une question... d&#039;association, pas de code.</p>
+
+<h2>La hiérarchie du bureau</h2>
+
+<p>Géomonkey distingue plusieurs niveaux d&#039;implication, chacun correspondant à un rôle applicatif :</p>
+
+<ul>
+<li><strong>Membre actif</strong> : accès complet au site public et aux contenus réservés aux membres — c&#039;est le statut payant de l&#039;association ;</li>
+<li><strong>Bureau</strong> : membres élus qui administrent — chacun dans son périmètre ;</li>
+<li><strong>Vice-président</strong> : full office, avec une frontière explicite ;</li>
+<li><strong>Président</strong> : le seul à détenir les permissions destructrices ou irréversibles ;</li>
+<li><strong>Super-administrateur</strong> : l&#039;échelon technique, pour l&#039;exploitation.</li>
+</ul>
+
+<p>La question qui déclenche tout le design : <strong>que fait-on quand une nouvelle fonction apparaît dans le bureau de l&#039;association réelle, et pas dans le code ?</strong> La réponse du monde réel, ici : un vice-président a été élu. Il fallait lui donner un accès cohérent avec son mandat.</p>
+
+<h2>Les Voters : coder le droit, pas le rôle</h2>
+
+<p>Symfony fournit plusieurs mécanismes de contrôle d&#039;accès (`access_control` dans la configuration, `is_granted()` dans les templates, attributs PHP dans les contrôleurs). Tous reposent sur la même brique : les <strong>Voters</strong> — des classes qui votent `true` / `false` / `abstention` quand on leur demande « est-ce que <em>cet utilisateur</em> peut faire <em>cette action</em> sur <em>cet objet</em> ? ».</p>
+
+<p>Le principe à retenir, c&#039;est le découplage : un template ne demande pas « suis-je président ? », il demande « ai-je le droit de publier ceci ? ». Le nom de la fonction devient un détail d&#039;implémentation :</p>
+
+<pre><code>{% if is_granted(&#039;ENTITY_DELETE&#039;, image) %}
+    &lt;button&gt;Supprimer&lt;/button&gt;
+{% endif %}
+</code></pre>
+
+<p>Changer la règle (demander l&#039;avis du bureau, couvrir un nouveau cas, restreindre en période électorale) ne modifie qu&#039;un seul fichier : le Voter. Tous les templates, les contrôleurs et les tests restent inchangés. C&#039;est ce découplage qui rend la gouvernance pilotable par l&#039;association, et pas par le calendrier des releases.</p>
+
+<h2>Ce que le vice-président ne peut PAS faire</h2>
+
+<p>La vraie discussion, ce n&#039;est pas « quelles pages il ouvre », c&#039;est « quelles actions il ne peut pas déclencher ». Le mandat réel d&#039;un vice-président dans une asso se résume bien : <strong>tout le travail du bureau, sauf ce qui engage durablement la structure</strong>. Traduit en permissions :</p>
+
+<ul>
+<li>✅ Créer, modifier, organiser — événements, photos, contenus : oui, sans restriction ;</li>
+<li>❌ Supprimer un contenu ;</li>
+<li>❌ Publier ou dépublier ;</li>
+<li>❌ Modifier les paramètres du site.</li>
+</ul>
+
+<p>Le pattern qui rend ça simple dans un Voter : une méthode `canDelete()` ne regarde que la fonction de bureau, à laquelle seul le président passe pour les actions destructrices. Dans le code, ça se lit presque comme un règlement intérieur :</p>
+
+<pre><code>// RÈGLE DE SÉCURITÉ : un membre du bureau sans adhésion active
+// est rétrogradé automatiquement (défense en profondeur)
+if ($function !== OfficeFunction::None &amp;&amp; !$user-&gt;hasActiveMembership()) {
+    $user-&gt;applyMembershipStatus();
+    return false;
+}
+
+private function canDelete(OfficeFunction $function): bool
+{
+    // Suppression : président uniquement — l&#039;acte irréversible reste au sommet
+    return $function === OfficeFunction::President;
+}
+</code></pre>
+
+<p>C&#039;est une décision d&#039;architecture autant que de gouvernance : <strong>les permissions destructrices ne se délèguent pas</strong>. Si le vice-président veut quelque chose de supprimé, il demande au président — en apparence une contrainte, en réalité une protection : un compte compromise ne peut pas détruire le contenu du site.</p>
+
+<h2>Super-administrateur : l&#039;échelon technique</h2>
+
+<p>Règle classique : un compte technique qui sert au dépannage doit passer <strong>à travers</strong> toutes les couches d&#039;autorisation — sinon il sert rarement quand on en a besoin. Dans Géomonkey, le `ROLE_SUPER_ADMIN` est un passe-partout de secours (« break-glass »), vérifié une seule fois à l&#039;entrée du vote :</p>
+
+<pre><code>if (\in_array(&#039;ROLE_SUPER_ADMIN&#039;, $user-&gt;getRoles(), true)) {
+    return true;
+}
+</code></pre>
+
+<p>C&#039;est aujourd&#039;hui mon compte de développeur-exploitant ; demain, si l&#039;association grandit, ce sera un rôle de « maintenance », et la gouvernance pourra le restreindre sans toucher aux Voters.</p>
+
+<h2>Une 403 utile, pas un mur</h2>
+
+<p>Dernier point, souvent négligé : que voit l&#039;utilisateur qui se heurte au refus du Voter ? Un mur 403 générique n&#039;apprend rien. Géomonkey affiche une page contextuelle : l&#039;utilisateur déconnecté trouve un bouton « Se connecter », le visiteur non-membre comprend qu&#039;il peut rejoindre l&#039;association, et le membre du bureau est renvoyé directement au backoffice. Chaque population a une action suivante claire — un refus d&#039;accès devient une redirection utile.</p>
+
+<p>Techniquement, un listener capte l&#039;`AccessDeniedException` et bascule vers une route dédiée, où le template détermine le contexte : c&#039;est quelques lignes de code pour un gain d&#039;ergonomie important, parce que le refus d&#039;accès le plus courant est « je m&#039;appelle utilisateur non connecté ou non membre » — pas « je n&#039;ai pas le droit ».</p>
+
+<h2>La suite</h2>
+
+<p>Le prochain article parlera des paiements Stripe en profondeur : webhooks, idempotence, et comment gérer les erreurs qui n&#039;arrivent que 0,1 % du temps.</p>
+
+<p>Le code est ouvert : <a href="https://github.com/Bazmati/geomonkey-master">github.com/Bazmati/geomonkey-master</a>.</p>
+<p><a class="tag cat" href="../../categorie/developpement-web/">Développement web</a> <a class="tag" href="../../tag/symfony/">symfony</a> <a class="tag" href="../../tag/geomonkey/">geomonkey</a> <a class="tag" href="../../tag/securite/">securite</a> <a class="tag" href="../../tag/voter/">voter</a> <a class="tag" href="../../tag/rbac/">rbac</a> <a class="tag" href="../../tag/gouvernance/">gouvernance</a></p><p><a href="../../">&larr; Tous les articles</a></p></article><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Géomonkey — gouvernance d'une asso : Voters Symfony, vice-président, et les droits qu'on ne donne pas","description":"Qui a le droit de supprimer une photo ? Qui peut changer les paramètres du site ? Comment coder une hiérarchie de bureau fine avec les Voters Symfony, et pourquoi la vraie difficulté n'est pas technique mais humaine.","datePublished":"2026-11-24","author":{"@type":"Person","name":"Basile Malin"},"mainEntityOfPage":"https://basile-malin.fr/article/geomonkey-gouvernance-voters/","image":"https://basile-malin.frgouvernance-geomonkey.webp"}</script>
+    </main>
+    <aside class="sidebar"><details class="sb-menu" open><summary>Catégories, tags & derniers articles</summary><p><a href="../../">&larr; Tous les articles</a></p><h3>Derniers articles</h3><ul><li><a href="../../article/geomonkey-ci-github-actions/">&quot;Géomonkey — CI GitHub Actions : le récit des 40 erreurs Twig et du piège .gitignore&quot;</a></li><li><a href="../../article/geomonkey-pwa/">Géomonkey — PWA : pourquoi personne n&#039;arrivait à installer l&#039;app alors que tout était en place</a></li><li><a href="../../article/geomonkey-en-production/">Géomonkey en production — quand le vrai déploiement commence après le déploiement</a></li></ul><h3>Catégories</h3><ul><li><a href="../../categorie/developpement-web/">Développement web</a> <span class="meta">(11)</span></li><li><a href="../../categorie/administration-systeme/">Administration système</a> <span class="meta">(1)</span></li></ul><h3>Tags</h3><p><a class="tag" href="../../tag/symfony/">symfony</a><a class="tag" href="../../tag/geomonkey/">geomonkey</a><a class="tag" href="../../tag/github-actions/">github-actions</a><a class="tag" href="../../tag/ci/">ci</a><a class="tag" href="../../tag/phpunit/">phpunit</a><a class="tag" href="../../tag/gitignore/">gitignore</a><a class="tag" href="../../tag/twig/">twig</a><a class="tag" href="../../tag/importmap/">importmap</a><a class="tag" href="../../tag/qualite/">qualite</a><a class="tag" href="../../tag/pwa/">pwa</a><a class="tag" href="../../tag/manifest/">manifest</a><a class="tag" href="../../tag/service-worker/">service-worker</a><a class="tag" href="../../tag/webp/">webp</a><a class="tag" href="../../tag/nginx/">nginx</a><a class="tag" href="../../tag/mobile/">mobile</a><a class="tag" href="../../tag/proxmox/">proxmox</a><a class="tag" href="../../tag/lxc/">lxc</a><a class="tag" href="../../tag/deploiement/">deploiement</a><a class="tag" href="../../tag/prod/">prod</a><a class="tag" href="../../tag/email/">email</a><a class="tag" href="../../tag/smtp/">smtp</a><a class="tag" href="../../tag/gmx/">gmx</a><a class="tag" href="../../tag/securite/">securite</a><a class="tag" href="../../tag/voter/">voter</a><a class="tag" href="../../tag/rbac/">rbac</a><a class="tag" href="../../tag/gouvernance/">gouvernance</a><a class="tag" href="../../tag/stripe/">stripe</a><a class="tag" href="../../tag/webhook/">webhook</a><a class="tag" href="../../tag/paiement/">paiement</a><a class="tag" href="../../tag/idempotence/">idempotence</a><a class="tag" href="../../tag/images/">images</a><a class="tag" href="../../tag/intervention-image/">intervention-image</a><a class="tag" href="../../tag/performance/">performance</a><a class="tag" href="../../tag/tests/">tests</a><a class="tag" href="../../tag/ia/">ia</a><a class="tag" href="../../tag/php/">php</a><a class="tag" href="../../tag/projet/">projet</a><a class="tag" href="../../tag/open-source/">open-source</a><a class="tag" href="../../tag/debian/">debian</a><a class="tag" href="../../tag/sysadmin/">sysadmin</a><a class="tag" href="../../tag/sauvegarde/">sauvegarde</a><a class="tag" href="../../tag/blog-statique/">blog-statique</a><a class="tag" href="../../tag/tutoriel/">tutoriel</a><a class="tag" href="../../tag/hebergement/">hebergement</a><a class="tag" href="../../tag/seo/">seo</a><a class="tag" href="../../tag/auto-hebergement/">auto-hebergement</a></p></details></aside>
+    </div>
+    <script>
+    // Seul JS du site : replie la sidebar en burger sur mobile (état par défaut).
+    if (matchMedia('(max-width:800px)').matches) {
+        document.querySelectorAll('.sb-menu').forEach(function (d) { d.open = false; });
+    }
+    </script>
+    <footer>
+        <nav style="margin-bottom:.6rem">
+            <a href="../../">Blog</a><a href="https://bazmati.github.io/basile-malin-cv-2026/" rel="noopener">CV</a><a href="https://github.com/bazmati" rel="noopener">GitHub</a><a href="feed.xml">RSS</a> ·
+            <a href="../../mentions-legales/">Mentions légales</a>
+        </nav>
+        Basile Malin — généré statiquement en PHP, auto-hébergé.<br>
+        Contact : <a href="mailto:basilemalin@gmx.fr">basilemalin@gmx.fr</a>
+    </footer>
+</div>
+</body>
+</html>
