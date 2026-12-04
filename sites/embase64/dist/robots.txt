@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: 
+Sitemap: https://embase64.fr/sitemap.xml

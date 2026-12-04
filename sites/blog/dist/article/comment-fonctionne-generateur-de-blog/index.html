@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Comment fonctionne mon générateur de blog — et comment l'héberger n'importe où — Basile Malin — Développeur</title>
+    <meta name="description" content="Le guide complet de mon générateur de blog statique en PHP pur : architecture du code, frontmatter, conversion WebP, et déploiement sur VPS, hébergement mutualisé, serveur maison ou GitHub Pages.">
+    <link rel="canonical" href="https://basile-malin.fr/article/comment-fonctionne-generateur-de-blog/">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Basile Malin","url":"https://basile-malin.fr","email":"mailto:basilemalin@gmx.fr","jobTitle":"Développeur d'applications","sameAs":["https://github.com/bazmati","https://bazmati.github.io/basile-malin-cv-2026/"]}</script>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Comment fonctionne mon générateur de blog — et comment l'héberger n'importe où — Basile Malin — Développeur">
+    <meta property="og:description" content="Le guide complet de mon générateur de blog statique en PHP pur : architecture du code, frontmatter, conversion WebP, et déploiement sur VPS, hébergement mutualisé, serveur maison ou GitHub Pages.">
+    <meta property="og:image" content="https://basile-malin.fr/assets/article_guide.png">
+    <meta name="twitter:card" content="summary">
+    <link rel="alternate" type="application/rss+xml" href="../../feed.xml" title="Basile Malin — Développeur">
+    <link rel="icon" href="../../assets/favicon.webp" type="image/webp">
+    <link rel="stylesheet" href="../../assets/style.css">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://basile-malin.fr/"},{"@type":"ListItem","position":2,"name":"Accueil","item":"https://basile-malin.fr/"},{"@type":"ListItem","position":3,"name":"Développement web","item":"https://basile-malin.fr/categorie/developpement-web/"},{"@type":"ListItem","position":4,"name":"Comment fonctionne mon générateur de blog — et comment l'héberger n'importe où","item":"https://basile-malin.fr/article/comment-fonctionne-generateur-de-blog/"}]}</script>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <h1><a href="https://basile-malin.fr/"><img class="logo" src="../../assets/favicon.webp" alt="Logo — Basile Malin" width="80" height="60"> Basile <span>Malin</span></a></h1>
+        <nav>
+            <a href="../../">Blog</a><a href="https://bazmati.github.io/basile-malin-cv-2026/" rel="noopener">CV</a><a href="https://github.com/bazmati" rel="noopener">GitHub</a><a href="feed.xml">RSS</a>
+        </nav>
+    </header>
+    <div class="layout">
+    <main>
+    <nav class="crumbs"><a href="../../">Accueil</a><span class="sep">›</span><a href="../../">Accueil</a><span class="sep">›</span><a href="../../categorie/developpement-web/">Développement web</a><span class="sep">›</span><span>Comment fonctionne mon générateur de blog — et comment l&#039;héberger n&#039;importe où</span></nav><article><h1>Comment fonctionne mon générateur de blog — et comment l&#039;héberger n&#039;importe où</h1><p class="meta"><time datetime="2026-11-02">02/11/2026</time></p><img class="hero" src="../../assets/article_guide.png" alt="Illustration : ligne de production industriel avec de l&#039;equipement informatique"><p>Mon générateur de blog est open source sur GitHub. Ce guide en explique le fonctionnement de bout en bout — avec des extraits de code — puis montre comment déployer le site obtenu sur quatre plateformes différentes. Si vous savez taper `php build.php`, vous savez héberger ce blog.</p>
+
+<h2>Le principe : compiler, pas exécuter</h2>
+
+<p>La plupart des blogs (WordPress, Ghost) exécutent du code <strong>à chaque visite</strong> : une base de données, des requêtes, du rendu à la volée. Mon générateur fait l&#039;inverse : tout le travail est fait <strong>une fois, au moment du build</strong>. Le serveur de production ne fait qu&#039;envoyer des fichiers — HTML, CSS, WebP. C&#039;est toute la différence entre une cuisine et un plat préparé.</p>
+
+<p>Le flux complet tient en trois commandes :</p>
+
+<pre><code>php build.php                      # 1. compile content/ -&gt; dist/
+rsync -rav --delete dist/ user@serveur:/var/www/   # 2. envoie
+# 3. nginx (ou Apache, ou rien du tout) sert les fichiers
+</code></pre>
+
+<h2>L&#039;architecture du code</h2>
+
+<h3>Le frontmatter : un article, c&#039;est un fichier Markdown</h3>
+
+<p>Chaque article est un simple `.md` dans `content/`, avec ses métadonnées en tête :</p>
+
+<pre><code>---
+title: De l&#039;atelier au code
+date: 2026-10-27
+description: Pourquoi j&#039;ai quitté la maintenance industrielle pour le développement.
+category: Reconversion
+tags: industrie, php, carriere
+image: dist/assets/article_guide.webp
+---
+
+Le corps de l&#039;article en Markdown, images incluses.
+</code></pre>
+
+<p>Le parseur sépare ce bloc du corps avec une expression rationnelle minimale :</p>
+
+<pre><code>$parts = preg_split(&#039;/^\s*---\s*$/m&#039;, $raw, 3);
+// $parts[0] : avant le frontmatter (vide, normalement)
+// $parts[1] : les métadonnées
+// $parts[2] : le corps Markdown
+
+foreach (explode(&quot;\n&quot;, trim($parts[1])) as $line) {
+    [$key, $value] = explode(&#039;:&#039;, $line, 2);
+    $meta[trim(strtolower($key))] = trim($value);
+}
+</code></pre>
+
+<p>Trois lignes utiles, zéro dépendance. Le même principe s&#039;applique au slug : le nom de fichier `2026-10-27-mon-article.md` devient l&#039;URL `/article/mon-article/` — la date du préfixe migre dans les métadonnées :</p>
+
+<pre><code>$slug = preg_replace(&#039;/^\d{4}-\d{2}-\d{2}-/&#039;, &#039;&#039;, basename($file, &#039;.md&#039;));
+</code></pre>
+
+<h3>Un mini convertisseur Markdown, volontairement limité</h3>
+
+<p>Plutôt que d&#039;importer une usine à gaz, le convertisseur embarqué couvre ce qu&#039;un article de blog utilise vraiment : titres, gras, italique, liens, listes, citations, blocs de code, tableaux. La fonction `markdown_to_html()` fait environ cent lignes et échappe tout avec `htmlspecialchars()` <strong>avant</strong> d&#039;interpréter le balisage — une balise HTML malveillante dans un `.md` ne peut donc pas se retrouver injectée dans la page.</p>
+
+<h3>Le pipeline images : du WebP avant même d&#039;arriver sur le serveur</h3>
+
+<p>C&#039;est la partie que je préfère, parce que c&#039;est là que le SEO technique se gagne. À chaque build, les images sources (`assets/*.jpg`) sont redimensionnées à 1500 px de large et converties en WebP avec l&#039;extension GD :</p>
+
+<pre><code>$img = imagecreatefromjpeg($source);
+imagewebp($img, $destination, 82);   // qualité 82 : le bon compromis
+</code></pre>
+
+<p>Les articles référencent toujours le nom d&#039;origine (`atelier.jpg`) ; le HTML généré pointe automatiquement vers `atelier.webp`. Résultat : des pages à ~30 % plus légères, sans y penser.</p>
+
+<h3>Ce que le build produit</h3>
+
+<p>Une seule exécution génère tout le site : `index.html` (accueil paginé), une page par article dans `article/&lt;slug&gt;/index.html`, les pages de catégories et de tags, une `404.html`, et trois fichiers que Google adore :</p>
+
+<ul>
+<li><strong>`sitemap.xml`</strong> — prêt pour la Search Console</li>
+<li><strong>`feed.xml`</strong> — flux RSS</li>
+<li><strong>`robots.txt`</strong> — règles d&#039;indexation</li>
+</ul>
+
+<p>Chaque page embarque aussi ses données structurées JSON-LD (`BlogPosting` de schema.org), et des <strong>chemins relatifs</strong> — ce qui nous amène au point suivant.</p>
+
+<h2>Pourquoi ce site s&#039;héberge partout</h2>
+
+<p>Le générateur produit des pages avec des liens <strong>relatifs</strong> (`article/mon-article/`, `../assets/`), pas absolus (`/article/...`). C&#039;est un choix de conception avec une conséquence directe : le dossier `dist/` fonctionne tel quel dans n&#039;importe quel environnement — à la racine d&#039;un domaine, dans un sous-dossier, ou en preview locale avec `php -S localhost:8000 -t dist`. Aucune configuration à adapter.</p>
+
+<h2>Déployer selon votre plateforme</h2>
+
+<h3>1\. Serveur maison ou VPS (nginx)</h3>
+
+<p>C&#039;est le mode que j&#039;utilise en production. Sur le serveur :</p>
+
+<pre><code>server {
+    listen 80;
+    server_name basile-malin.fr www.basile-malin.fr;
+    root /var/www/blog;
+    index index.html;
+    location / { try_files $uri $uri/ =404; }
+    location ~ /\. { deny all; }   # .git, .env... : jamais servis
+    server_tokens off;             # masque la version de nginx
+}
+</code></pre>
+
+<p>Puis depuis votre machine :</p>
+
+<pre><code>rsync -rav --delete dist/ root@serveur:/var/www/blog/
+</code></pre>
+
+<p>Ajoutez Certbot (`certbot --nginx -d votre-domaine.fr`) et vous avez du HTTPS avec renouvellement automatique. Coût : une machine, un domaine, un peu de sysadmin — et un contrôle total.</p>
+
+<h3>2\. Hébergement mutualisé (OVH, Infomaniak, o2switch…)</h3>
+
+<p>Le plus simple de tous : ces offres ont déjà le serveur web configuré. Vous uploadez le contenu de `dist/` dans le dossier web (`www/`, `public_html/`) par FTP, SFTP ou — plus propre — rsync :</p>
+
+<pre><code>rsync -rav --delete dist/ utilisateur@ftp.hebergeur.fr:/home/utilisateur/www/
+</code></pre>
+
+<p>Le PHP n&#039;est nécessaire <strong>que sur votre machine</strong>, pour le build : le serveur, lui, ne voit jamais une ligne de PHP. C&#039;est l&#039;avantage cachée du statique : n&#039;importe quel hébergement à quelques euros par mois suffit.</p>
+
+<h3>3\. GitHub Pages</h3>
+
+<p>Le dépôt est déjà sur GitHub ; le site peut l&#039;être aussi. Publiez le contenu de `dist/` sur une branche `gh-pages` (à chaque push si vous voulez, via une action GitHub), activez Pages dans les réglages du dépôt, et le site est servi en HTTPS sur `https://votre-compte.github.io/blog-statique-php/`. Comme les chemins sont relatifs, le sous-dossier ne casse rien. Limite : pas de vrai domaine sans configuration supplémentaire.</p>
+
+<h3>4\. Conteneurs (LXC / Docker)</h3>
+
+<p>Mon installation tourne dans un conteneur LXC sur Proxmox : un conteneur pour le blog (nginx + fichiers statiques), un second pour le reverse proxy qui centralise le HTTPS de plusieurs domaines. Ce découpage — un service = un conteneur — se transpose directement à Docker :</p>
+
+<pre><code>FROM nginx:alpine
+COPY dist/ /usr/share/nginx/html/
+</code></pre>
+
+<p>Deux lignes de Dockerfile, un `docker build`, et l&#039;image est prête pour n&#039;importe quel orchestrateur.</p>
+
+<h2>Évolution : d&#039;un blog à une flotte</h2>
+
+<p>Un générateur qui construit un site peut en construire cinquante. La suite logique de ce projet est une <strong>console d&#039;administration multi-sites</strong> : un tableau de bord qui déploie, met à jour et surveille un parc complet de blogs statiques — conteneurs, certificats, builds, sitemaps — depuis une seule interface.</p>
+
+<p>Le cas d&#039;usage est celui des agences web et SEO : elles administrent souvent des dizaines de sites clients, et chacune des tâches répétitives de mon flux (build, rsync, certificat, redémarrage) devient une opération centralisée. Le statique rend ce scénario réaliste : un blog hébergé coûte quelques dizaines de mégaoctets et zéro maintenance de sécurité, donc l&#039;exploitation d&#039;un parc entier reste légère.</p>
+
+<p>Une précision toutefois, parce que le terrain s&#039;y prête : l&#039;objectif n&#039;est pas de fabriquer des fermes de liens vers des sites clients — Google classe ces réseaux dans ses pratiques de spam, avec des pénalités qui touchent parfois les clients eux-mêmes. La valeur du produit est ailleurs : <strong>remplacer vingt interventions manuelles par un clic</strong> — déploiement, supervision, publication et reporting sur un parc de sites légitimes. C&#039;est du SaaS B2B honnête, et c&#039;est la direction que je donne à ce projet.</p>
+
+<h2>Ce que j&#039;y gagne, honnêtement</h2>
+
+<p>Ce générateur ne rivalisera pas avec Hugo sur les fonctionnalités — Hugo fait bien plus. Mais chaque ligne de mon site, je sais pourquoi elle existe. Quand une page rame, j&#039;ouvre un fichier. Quand la Search Console me signale un souci, je corrige à la source. Après douze ans à réparer des machines industrielles, c&#039;est ma définition d&#039;un outil fiable : assez simple pour être compris par une seule personne.</p>
+
+<p>Le code est sur GitHub. Si vous le testez, dites-moi ce que vous en pensez — le flux RSS est là pour ça.</p>
+<p><a class="tag cat" href="../../categorie/developpement-web/">Développement web</a> <a class="tag" href="../../tag/php/">php</a> <a class="tag" href="../../tag/blog-statique/">blog-statique</a> <a class="tag" href="../../tag/tutoriel/">tutoriel</a> <a class="tag" href="../../tag/hebergement/">hebergement</a> <a class="tag" href="../../tag/open-source/">open-source</a></p><p><a href="../../">&larr; Tous les articles</a></p></article><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Comment fonctionne mon générateur de blog — et comment l'héberger n'importe où","description":"Le guide complet de mon générateur de blog statique en PHP pur : architecture du code, frontmatter, conversion WebP, et déploiement sur VPS, hébergement mutualisé, serveur maison ou GitHub Pages.","datePublished":"2026-11-02","author":{"@type":"Person","name":"Basile Malin"},"mainEntityOfPage":"https://basile-malin.fr/article/comment-fonctionne-generateur-de-blog/","image":"https://basile-malin.frarticle_guide.png"}</script>
+    </main>
+    <aside class="sidebar"><details class="sb-menu" open><summary>Catégories, tags & derniers articles</summary><p><a href="../../">&larr; Tous les articles</a></p><h3>Derniers articles</h3><ul><li><a href="../../article/geomonkey-ci-github-actions/">&quot;Géomonkey — CI GitHub Actions : le récit des 40 erreurs Twig et du piège .gitignore&quot;</a></li><li><a href="../../article/geomonkey-pwa/">Géomonkey — PWA : pourquoi personne n&#039;arrivait à installer l&#039;app alors que tout était en place</a></li><li><a href="../../article/geomonkey-en-production/">Géomonkey en production — quand le vrai déploiement commence après le déploiement</a></li></ul><h3>Catégories</h3><ul><li><a href="../../categorie/developpement-web/">Développement web</a> <span class="meta">(11)</span></li><li><a href="../../categorie/administration-systeme/">Administration système</a> <span class="meta">(1)</span></li></ul><h3>Tags</h3><p><a class="tag" href="../../tag/symfony/">symfony</a><a class="tag" href="../../tag/geomonkey/">geomonkey</a><a class="tag" href="../../tag/github-actions/">github-actions</a><a class="tag" href="../../tag/ci/">ci</a><a class="tag" href="../../tag/phpunit/">phpunit</a><a class="tag" href="../../tag/gitignore/">gitignore</a><a class="tag" href="../../tag/twig/">twig</a><a class="tag" href="../../tag/importmap/">importmap</a><a class="tag" href="../../tag/qualite/">qualite</a><a class="tag" href="../../tag/pwa/">pwa</a><a class="tag" href="../../tag/manifest/">manifest</a><a class="tag" href="../../tag/service-worker/">service-worker</a><a class="tag" href="../../tag/webp/">webp</a><a class="tag" href="../../tag/nginx/">nginx</a><a class="tag" href="../../tag/mobile/">mobile</a><a class="tag" href="../../tag/proxmox/">proxmox</a><a class="tag" href="../../tag/lxc/">lxc</a><a class="tag" href="../../tag/deploiement/">deploiement</a><a class="tag" href="../../tag/prod/">prod</a><a class="tag" href="../../tag/email/">email</a><a class="tag" href="../../tag/smtp/">smtp</a><a class="tag" href="../../tag/gmx/">gmx</a><a class="tag" href="../../tag/securite/">securite</a><a class="tag" href="../../tag/voter/">voter</a><a class="tag" href="../../tag/rbac/">rbac</a><a class="tag" href="../../tag/gouvernance/">gouvernance</a><a class="tag" href="../../tag/stripe/">stripe</a><a class="tag" href="../../tag/webhook/">webhook</a><a class="tag" href="../../tag/paiement/">paiement</a><a class="tag" href="../../tag/idempotence/">idempotence</a><a class="tag" href="../../tag/images/">images</a><a class="tag" href="../../tag/intervention-image/">intervention-image</a><a class="tag" href="../../tag/performance/">performance</a><a class="tag" href="../../tag/tests/">tests</a><a class="tag" href="../../tag/ia/">ia</a><a class="tag" href="../../tag/php/">php</a><a class="tag" href="../../tag/projet/">projet</a><a class="tag" href="../../tag/open-source/">open-source</a><a class="tag" href="../../tag/debian/">debian</a><a class="tag" href="../../tag/sysadmin/">sysadmin</a><a class="tag" href="../../tag/sauvegarde/">sauvegarde</a><a class="tag" href="../../tag/blog-statique/">blog-statique</a><a class="tag" href="../../tag/tutoriel/">tutoriel</a><a class="tag" href="../../tag/hebergement/">hebergement</a><a class="tag" href="../../tag/seo/">seo</a><a class="tag" href="../../tag/auto-hebergement/">auto-hebergement</a></p></details></aside>
+    </div>
+    <script>
+    // Seul JS du site : replie la sidebar en burger sur mobile (état par défaut).
+    if (matchMedia('(max-width:800px)').matches) {
+        document.querySelectorAll('.sb-menu').forEach(function (d) { d.open = false; });
+    }
+    </script>
+    <footer>
+        <nav style="margin-bottom:.6rem">
+            <a href="../../">Blog</a><a href="https://bazmati.github.io/basile-malin-cv-2026/" rel="noopener">CV</a><a href="https://github.com/bazmati" rel="noopener">GitHub</a><a href="feed.xml">RSS</a> ·
+            <a href="../../mentions-legales/">Mentions légales</a>
+        </nav>
+        Basile Malin — généré statiquement en PHP, auto-hébergé.<br>
+        Contact : <a href="mailto:basilemalin@gmx.fr">basilemalin@gmx.fr</a>
+    </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,103 @@
+:root { --accent:#D9730D; --accent-dark:#B45F0A; --ink:#16181D; --bg:#F5F1E8; --muted:#565248; }
+        * { box-sizing:border-box; }
+        html { scroll-behavior:smooth; }
+        body { font:17px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); margin:0;
+               /* Sticky footer : le contenu occupe au moins l'écran, le footer reste en bas */
+               min-height:100vh; display:flex; flex-direction:column; }
+        .wrap { flex:1; width:100%; margin:0 auto; padding:1.5rem 2rem; }
+        /* Header sticky : la nav reste toujours accessible, mobile inclus */
+        header { position:sticky; top:0; z-index:10; background:var(--bg);
+                 border-bottom:2px solid var(--accent); margin-bottom:2rem; }
+        header h1 a { color:var(--ink); text-decoration:none; }
+        header h1 a span { color:var(--accent); }
+        .logo { vertical-align:-4px; margin-right:.4rem; border-radius:6px; }
+        /* Nav : plus lisible que le fil d'Ariane (plus grande, plus grasse) */
+        nav a { color:var(--muted); text-decoration:none; margin-right:1rem; font-size:1.05rem; font-weight:600; }
+        nav a:hover { color:var(--accent); }
+        /* Survol des liens : transition douce vers la couleur d'accent */
+        a { transition: color .25s ease, border-color .25s ease, background-color .25s ease; }
+        main a:not(.card):not(.tag):hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+        /* Accroche de la page d'accueil */
+        .hero-intro { font-size:1.05rem; line-height:1.8; margin:0 0 2rem; padding:1.2rem 1.5rem;
+                      border-left:3px solid var(--accent); background:color-mix(in srgb, var(--accent) 7%, var(--bg)); border-radius:0 8px 8px 0; }
+        article h2 { margin-top:2rem; }
+        .meta { color:var(--muted); font-size:.9rem; }
+        .tag { display:inline-block; background:color-mix(in srgb, var(--ink) 8%, var(--bg)); border-radius:6px; padding:0 .5rem; font-size:.8rem; }
+        a.tag { color:inherit; text-decoration:none; }
+        a.tag:hover { background:var(--accent); color:#fff; }
+        .tag.cat { background:color-mix(in srgb, var(--accent) 15%, var(--bg)); color:var(--accent-dark); }
+        a.tag.cat:hover { background:var(--accent); }
+        pre { background:color-mix(in srgb, var(--ink) 7%, var(--bg)); padding:1rem; border-radius:8px; overflow-x:auto; font-size:.9em; max-width:100%; -webkit-overflow-scrolling:touch; }
+        code { background:color-mix(in srgb, var(--ink) 7%, var(--bg)); padding:.1rem .3rem; border-radius:4px; overflow-wrap:anywhere; }
+        pre code { padding:0; }
+        blockquote { border-left:3px solid var(--accent); margin:1.2rem 0; padding:.2rem 0 .2rem 1rem; color:var(--muted); }
+        /* Tableaux : en-tête accentué (cuivre sur Embase64, bleu sur le blog) */
+        table { border-collapse:collapse; margin:1.2rem 0; width:100%; }
+        th, td { border:1px solid color-mix(in srgb, var(--ink) 20%, var(--bg)); padding:.4rem .6rem; text-align:left; }
+        th { background:color-mix(in srgb, var(--accent) 10%, var(--bg)); border-bottom:2px solid var(--accent); color:var(--accent-dark); }
+        footer { border-top:1px solid color-mix(in srgb, var(--ink) 20%, var(--bg)); margin-top:3rem; padding:1rem 0; color:var(--muted); font-size:.85rem; position: relative; bottom: -0px; width: 100%; height: 2.5rem;}
+        .cards { display:grid; grid-template-columns:repeat(2, 1fr); gap:1rem; }
+        .cards a.card { display:flex; gap:1rem; align-items:flex-start; color:inherit; text-decoration:none;
+                        border:1px solid color-mix(in srgb, var(--ink) 15%, var(--bg)); border-radius:10px; padding:1rem; background:var(--bg);
+                        transition: border-color .25s ease, transform .25s ease; }
+        .cards a.card:hover { border-color:var(--accent); transform:translateY(-3px); }
+        .cards h2 { margin:0 0 .2rem; font-size:1.15rem; line-height:1.35; }
+        .card .meta { font-size:.85rem; }
+        .cards a.card p { margin:.45rem 0 0; font-size:.92rem; color:var(--muted); }
+        /* Vignette à droite : grande, pleine hauteur de la carte */
+        .cards a.card { align-items:stretch; }
+        .card img.cover { order:2; flex:0 0 38%; width:38%; min-height:150px;object-fit:cover; border-radius:8px; }
+        .card .card-body { flex:1; min-width:0; }
+        article img { max-width:100%; height:auto; border-radius:8px; display:block; margin:1.2rem auto; }
+        /* Positionnement libre des images : ![alt](assets/x.jpg "classe") */
+        article img.float-left  { float:left;  width:38%; margin:0 1.25rem .5rem 0; border-radius:8px; }
+        article img.float-right { float:right; width:38%; margin:0 0 .5rem 1.25rem; border-radius:8px; }
+        article img.full-width  { float:none; width:100%; margin:1.2rem 0; }
+        /* Clearfix : une image flottante plus haute que son texte ne doit
+        jamais faire glisser le footer dans le trou */
+        article::after { content:""; display:table; clear:both; }
+        footer { clear:both; }
+        /* Réservation d'espace -> pas de saut de texte au chargement (CLS) */
+        .hero { width:100%; aspect-ratio:16/9; object-fit:cover; }
+        .layout { display:grid; grid-template-columns:1fr 280px; gap:2.5rem; align-items:start; }
+        /* Sans sidebar : le contenu occupe toute la largeur */
+        .layout-single { display:block; }
+        /* Responsive : sans min-width:0, une colonne de grille refuse de rétrécir sous la
+        largeur de son contenu (les longues lignes de code) -> toute la page déborde sur
+        mobile. Avec min-width:0, pre { overflow-x:auto } peut s'exprimer : le code
+        défile dans son bloc, jamais au-delà. */
+        .layout > * { min-width:0; }
+        .sidebar { border-left:1px solid color-mix(in srgb, var(--ink) 12%, var(--bg)); padding-left:1.5rem; font-size:.92rem; }
+        .sidebar h3 { font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:1.4rem 0 .5rem; }
+        .sidebar ul { list-style:none; padding:0; margin:0; }
+        .sidebar li { margin:.3rem 0; }
+        .sidebar a { color:inherit; text-decoration:none; }
+        .sidebar a:hover { color:var(--accent); }
+        .sidebar .tag { margin:0 .25rem .25rem 0; }
+        .filter-chip { display:inline-block; background:var(--accent); color:#fff; border-radius:6px; padding:.15rem .7rem; font-size:.85rem; text-decoration:none; }
+        .filter-chip:hover { background:var(--accent-dark); }
+        .crumbs { font-size:.85rem; color:var(--muted); margin-bottom:1.2rem; }
+        .crumbs a { color:inherit; text-decoration:none; }
+        .crumbs a:hover { color:var(--accent); }
+        .crumbs .sep { margin:0 .35rem; opacity:.5; }
+        .crumbs span:last-child { color:var(--ink); }
+        /* Accessibilité clavier : focus visible */
+        a:focus-visible, a.tag:focus-visible, .card:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+        /* Burger mobile de la sidebar : <details> natif, replié sur mobile, déroulé sur desktop */
+        .sb-menu summary { cursor:pointer; font-size:.85rem; text-transform:uppercase; letter-spacing:.05em;
+                           color:var(--accent); font-weight:600; padding:.4rem 0; }
+        .sb-menu summary::marker { content:"▸ "; color:var(--accent); }
+        .sb-menu[open] summary::marker { content:"▾ "; }
+        @media (min-width:801px) { .sb-menu summary { display:none; } }
+        /* Pagination */
+        .pagination { display:flex; gap:1rem; align-items:center; justify-content:space-between; margin:2rem 0; font-size:.9rem; }
+        .pagination a { text-decoration:none; color:var(--accent); font-weight:600; }
+        .pagination a:hover { text-decoration:underline; }
+        .pagination .disabled { color:color-mix(in srgb, var(--ink) 30%, var(--bg)); }
+        @media (max-width:800px) {
+            .layout { grid-template-columns:1fr; }
+            .sidebar { border-left:none; padding-left:0; border-top:1px solid color-mix(in srgb, var(--ink) 20%, var(--bg)); padding-top:1rem; }
+            .cards { grid-template-columns:1fr; }
+            .wrap { padding:1.5rem; }
+            article img.float-left, article img.float-right { float:none; width:100%; margin:1.2rem 0; }
+        }

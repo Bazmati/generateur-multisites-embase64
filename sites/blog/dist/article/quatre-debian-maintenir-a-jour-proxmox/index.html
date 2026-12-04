@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quatre Debian à maintenir à jour sans y passer ses soirées — ma méthode sur Proxmox — Basile Malin — Développeur</title>
+    <meta name="description" content="Mon serveur héberge quatre conteneurs LXC Debian : reverse proxy, blog statique, application Symfony et PostgreSQL. Voici la méthode en trois étages que j'utilise pour les garder à jour et sauvegardés sans surveillance quotidienne.">
+    <link rel="canonical" href="https://basile-malin.fr/article/quatre-debian-maintenir-a-jour-proxmox/">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Basile Malin","url":"https://basile-malin.fr","email":"mailto:basilemalin@gmx.fr","jobTitle":"Développeur d'applications","sameAs":["https://github.com/bazmati","https://bazmati.github.io/basile-malin-cv-2026/"]}</script>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Quatre Debian à maintenir à jour sans y passer ses soirées — ma méthode sur Proxmox — Basile Malin — Développeur">
+    <meta property="og:description" content="Mon serveur héberge quatre conteneurs LXC Debian : reverse proxy, blog statique, application Symfony et PostgreSQL. Voici la méthode en trois étages que j'utilise pour les garder à jour et sauvegardés sans surveillance quotidienne.">
+    <meta property="og:image" content="https://basile-malin.fr/assets/article-maintenance.webp">
+    <meta name="twitter:card" content="summary">
+    <link rel="alternate" type="application/rss+xml" href="../../feed.xml" title="Basile Malin — Développeur">
+    <link rel="icon" href="../../assets/favicon.webp" type="image/webp">
+    <link rel="stylesheet" href="../../assets/style.css">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://basile-malin.fr/"},{"@type":"ListItem","position":2,"name":"Accueil","item":"https://basile-malin.fr/"},{"@type":"ListItem","position":3,"name":"Administration système","item":"https://basile-malin.fr/categorie/administration-systeme/"},{"@type":"ListItem","position":4,"name":"Quatre Debian à maintenir à jour sans y passer ses soirées — ma méthode sur Proxmox","item":"https://basile-malin.fr/article/quatre-debian-maintenir-a-jour-proxmox/"}]}</script>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <h1><a href="https://basile-malin.fr/"><img class="logo" src="../../assets/favicon.webp" alt="Logo — Basile Malin" width="80" height="60"> Basile <span>Malin</span></a></h1>
+        <nav>
+            <a href="../../">Blog</a><a href="https://bazmati.github.io/basile-malin-cv-2026/" rel="noopener">CV</a><a href="https://github.com/bazmati" rel="noopener">GitHub</a><a href="feed.xml">RSS</a>
+        </nav>
+    </header>
+    <div class="layout">
+    <main>
+    <nav class="crumbs"><a href="../../">Accueil</a><span class="sep">›</span><a href="../../">Accueil</a><span class="sep">›</span><a href="../../categorie/administration-systeme/">Administration système</a><span class="sep">›</span><span>Quatre Debian à maintenir à jour sans y passer ses soirées — ma méthode sur Proxmox</span></nav><article><h1>Quatre Debian à maintenir à jour sans y passer ses soirées — ma méthode sur Proxmox</h1><p class="meta"><time datetime="2026-11-10">10/11/2026</time></p><img class="hero" src="../../assets/article-maintenance.webp" alt="Illustration : robot industriel automatisant le deppot de paquet sur un convoyeur"><p>Mon serveur Proxmox fait tourner quatre conteneurs Debian : un reverse proxy nginx, le conteneur de ce blog, une application Symfony en cours de mise en production, et sa base PostgreSQL. Quatre systèmes d&#039;exploitation à tenir à jour, ça peut vite devenir une corvée — ou pire, un truc qu&#039;on oublie jusqu&#039;au jour où ça explose.</p>
+
+<p>Voici la méthode en trois étages que j&#039;ai mise en place. Elle tient en une heure de configuration initiale, puis quelques minutes par mois.</p>
+
+<h2>Étage 1 : les correctifs de sécurité s&#039;appliquent tout seuls</h2>
+
+<p>La règle est simple : <strong>ce qui est critique doit être automatique</strong>, parce que tu ne peux pas compter sur ta future motivation pour y penser chaque semaine.</p>
+
+<p>Dans chaque conteneur, et sur l&#039;hôte :</p>
+
+<pre><code>apt install -y unattended-upgrades
+dpkg-reconfigure -plow unattended-upgrades
+</code></pre>
+
+<p>C&#039;est tout. Debian applique désormais seul, chaque nuit, les correctifs de sécurité. C&#039;est la machinerie standard de la distribution — pas un script maison, pas de dépendance externe, et ça marche aussi bien dans un LXC que sur du bare metal.</p>
+
+<p>La nuance importante : `unattended-upgrades` ne fait <strong>pas</strong> les montées de version majeures. Il ne passera jamais PHP 8.4 en 8.5, ni PostgreSQL 15 en 16. Et c&#039;est voulu : les upgrades majeurs peuvent casser une application, on ne les fait pas à l&#039;aveugle à 4 h du matin. Elles ont leur place à l&#039;étage 3.</p>
+
+<h2>Étage 2 : un rapport mensuel, pas des connexions quotidiennes</h2>
+
+<p>L&#039;avantage méconnu de LXC, c&#039;est `pct exec` : exécuter une commande dans un conteneur <strong>sans y entrer</strong>, sans SSH, sans mot de passe. J&#039;en profite pour un script posé sur l&#039;hôte, `/root/check-updates.sh` :</p>
+
+<pre><code>#!/bin/bash
+# Rapport de mises à jour disponibles sur tous les conteneurs + l&#039;hôte
+for ct in 200 201 202 203; do
+  name=$(pct list | awk -v id=$ct &#039;$1==id {print $3}&#039;)
+  echo &quot;=== CT $ct ($name) ===&quot;
+  pct exec $ct -- bash -c &quot;apt update -qq 2&gt;/dev/null &amp;&amp; apt list --upgradable 2&gt;/dev/null | grep -v Listing | head -20&quot;
+done
+echo &quot;=== Hôte pve ===&quot;
+apt update -qq 2&gt;/dev/null &amp;&amp; apt list --upgradable 2&gt;/dev/null | grep -v Listing
+</code></pre>
+
+<p>Lancé à la main, il donne en dix secondes l&#039;état des quatre Debian. Mais son vrai rôle est d&#039;être planifié — une ligne dans le cron de l&#039;hôte :</p>
+
+<pre><code>0 8 1 * * /root/check-updates.sh &gt; /var/log/check-updates-$(date +\%Y\%m).log 2&gt;&amp;1
+</code></pre>
+
+<p>Chaque 1er du mois, un fichier `check-updates-202612.log` se pose sur l&#039;hôte. Je l&#039;ouvre quand j&#039;y pense, je vois ce qui attend.</p>
+
+<p>Notez le choix qui se cache là-dedans : le cron fait le <strong>rapport</strong>, pas l&#039;upgrade. Automatiser `apt full-upgrade` complet, c&#039;est risquer de casser une application un dimanche matin sans personne pour le voir. Un rapport, lui, ne casse rien.</p>
+
+<h2>Étage 3 : les upgrades, à la main, au bon moment</h2>
+
+<p>Une fois par mois (ou au fil de l&#039;eau), je lis le rapport et je monte les versions quand c&#039;est opportun :</p>
+
+<pre><code>apt update &amp;&amp; apt full-upgrade -y &amp;&amp; apt autoremove -y
+</code></pre>
+
+<p>« Opportun » veut dire : pas la veille d&#039;un événement, pas pendant que je développe une fonctionnalité sur l&#039;app, et avec un œil sur les services après coup :</p>
+
+<pre><code>systemctl restart nginx php8.4-fpm postgresql
+curl -I http://127.0.0.1
+</code></pre>
+
+<p>C&#039;est le seul étage qui demande du jugement — c&#039;est exactement pour ça qu&#039;il n&#039;est pas automatisé.</p>
+
+<h2>L&#039;étage qui ne pardonne pas : les sauvegardes</h2>
+
+<p>Les mises à jour protègent des failles. Les sauvegardes protègent de tout le reste — moi y compris. Proxmox a ça natif : <strong>Datacenter → Backup → Add</strong>, mode `snapshot` (les conteneurs continuent de tourner), hebdomadaire, `keep-last = 4`.</p>
+
+<p>Le détail qui distingue une sauvegarde d&#039;un fichier `vzdump` qui traîne : <strong>l&#039;avoir déjà restaurée au moins une fois</strong>. Une sauvegarde jamais testée est un espoir, pas une sauvegarde.</p>
+
+<pre><code>vzdump --list
+pct restore 900 /var/lib/vz/dump/vzdump-lxc-202-....tar.zst --storage local-lvm
+pct start 900 &amp;&amp; pct enter 900   # vérifier, puis détruire le CT 900
+</code></pre>
+
+<h2>Les pièges que j&#039;ai rencontrés en route</h2>
+
+<p>Trois prises de tête qui méritent d&#039;être écrites quelque part :</p>
+
+<p><strong>fail2ban refuse de démarrer dans un conteneur sans SSH.</strong> Debian active la jail `sshd` par défaut ; sans serveur SSH, pas de log à surveiller, et le service plante avec un `Have not found any log file for sshd jail` peu bavard. Dans mes conteneurs applicatifs, la première section de `/etc/fail2ban/jail.local` est toujours :</p>
+
+<pre><code>[sshd]
+enabled = false
+</code></pre>
+
+<p><strong>Les dépôts Proxmox enterprise renvoient 401.</strong> Sans abonnement, `apt update` affiche une erreur 401 dès l&#039;installation. Les fichiers `/etc/apt/sources.list.d/*.sources` se désactivent proprement avec une ligne `Enabled: no` — inutile de les supprimer.</p>
+
+<p><strong>Un bloc `server` dans nginx ne va pas n&#039;importe où.</strong> J&#039;ai un jour collé un `server { ... }` après la fermeture du bloc `http` : `nginx -t` refuse, et c&#039;est très bien ainsi.</p>
+
+<h2>Ce que ça donne au total</h2>
+
+<table>
+<thead><tr><th>Quoi</th><th>Comment</th><th>Fréquence</th></tr></thead>
+<tbody><tr><td>Correctifs sécurité</td><td>`unattended-upgrades` partout</td><td>chaque nuit, automatique</td></tr><tr><td>Contrôle global</td><td>script `pct exec` + cron</td><td>mensuel, rapport posé</td></tr><tr><td>Upgrades majeures</td><td>`apt full-upgrade` manuel</td><td>quand je décide</td></tr><tr><td>Sauvegardes</td><td>vzdump programmé</td><td>hebdomadaire</td></tr><tr><td>Restauration</td><td>`pct restore` vers un CT jetable</td><td>testée une fois</td></tr></tbody></table>
+
+<p>La maintenance de mon serveur, c&#039;est maintenant un fichier de rapport par mois à ouvrir, et cinq minutes d&#039;upgrade quand il y en a besoin. Le reste tourne sans moi.</p>
+
+<p>Après douze ans à faire de la maintenance industrielle, je retrouve la même règle que pour les machines : ce qui doit se faire régulièrement doit être rendu automatique, et ce qui demande du jugement doit rester aux mains de quelqu&#039;un qui comprend le système. Un serveur n&#039;est pas différent d&#039;une ligne de production — c&#039;est juste plus rapide à redémarrer.</p>
+
+<p><em>La procédure complète est dans mon dépôt admin-procedures. Si vous hébergez sur LXC, dites-moi comment vous gérez vos mises à jour — le flux RSS est là pour ça.</em></p>
+<p><a class="tag cat" href="../../categorie/administration-systeme/">Administration système</a> <a class="tag" href="../../tag/proxmox/">proxmox</a> <a class="tag" href="../../tag/lxc/">lxc</a> <a class="tag" href="../../tag/debian/">debian</a> <a class="tag" href="../../tag/sysadmin/">sysadmin</a> <a class="tag" href="../../tag/securite/">securite</a> <a class="tag" href="../../tag/sauvegarde/">sauvegarde</a></p><p><a href="../../">&larr; Tous les articles</a></p></article><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Quatre Debian à maintenir à jour sans y passer ses soirées — ma méthode sur Proxmox","description":"Mon serveur héberge quatre conteneurs LXC Debian : reverse proxy, blog statique, application Symfony et PostgreSQL. Voici la méthode en trois étages que j'utilise pour les garder à jour et sauvegardés sans surveillance quotidienne.","datePublished":"2026-11-10","author":{"@type":"Person","name":"Basile Malin"},"mainEntityOfPage":"https://basile-malin.fr/article/quatre-debian-maintenir-a-jour-proxmox/","image":"https://basile-malin.frarticle-maintenance.webp"}</script>
+    </main>
+    <aside class="sidebar"><details class="sb-menu" open><summary>Catégories, tags & derniers articles</summary><p><a href="../../">&larr; Tous les articles</a></p><h3>Derniers articles</h3><ul><li><a href="../../article/geomonkey-ci-github-actions/">&quot;Géomonkey — CI GitHub Actions : le récit des 40 erreurs Twig et du piège .gitignore&quot;</a></li><li><a href="../../article/geomonkey-pwa/">Géomonkey — PWA : pourquoi personne n&#039;arrivait à installer l&#039;app alors que tout était en place</a></li><li><a href="../../article/geomonkey-en-production/">Géomonkey en production — quand le vrai déploiement commence après le déploiement</a></li></ul><h3>Catégories</h3><ul><li><a href="../../categorie/developpement-web/">Développement web</a> <span class="meta">(11)</span></li><li><a href="../../categorie/administration-systeme/">Administration système</a> <span class="meta">(1)</span></li></ul><h3>Tags</h3><p><a class="tag" href="../../tag/symfony/">symfony</a><a class="tag" href="../../tag/geomonkey/">geomonkey</a><a class="tag" href="../../tag/github-actions/">github-actions</a><a class="tag" href="../../tag/ci/">ci</a><a class="tag" href="../../tag/phpunit/">phpunit</a><a class="tag" href="../../tag/gitignore/">gitignore</a><a class="tag" href="../../tag/twig/">twig</a><a class="tag" href="../../tag/importmap/">importmap</a><a class="tag" href="../../tag/qualite/">qualite</a><a class="tag" href="../../tag/pwa/">pwa</a><a class="tag" href="../../tag/manifest/">manifest</a><a class="tag" href="../../tag/service-worker/">service-worker</a><a class="tag" href="../../tag/webp/">webp</a><a class="tag" href="../../tag/nginx/">nginx</a><a class="tag" href="../../tag/mobile/">mobile</a><a class="tag" href="../../tag/proxmox/">proxmox</a><a class="tag" href="../../tag/lxc/">lxc</a><a class="tag" href="../../tag/deploiement/">deploiement</a><a class="tag" href="../../tag/prod/">prod</a><a class="tag" href="../../tag/email/">email</a><a class="tag" href="../../tag/smtp/">smtp</a><a class="tag" href="../../tag/gmx/">gmx</a><a class="tag" href="../../tag/securite/">securite</a><a class="tag" href="../../tag/voter/">voter</a><a class="tag" href="../../tag/rbac/">rbac</a><a class="tag" href="../../tag/gouvernance/">gouvernance</a><a class="tag" href="../../tag/stripe/">stripe</a><a class="tag" href="../../tag/webhook/">webhook</a><a class="tag" href="../../tag/paiement/">paiement</a><a class="tag" href="../../tag/idempotence/">idempotence</a><a class="tag" href="../../tag/images/">images</a><a class="tag" href="../../tag/intervention-image/">intervention-image</a><a class="tag" href="../../tag/performance/">performance</a><a class="tag" href="../../tag/tests/">tests</a><a class="tag" href="../../tag/ia/">ia</a><a class="tag" href="../../tag/php/">php</a><a class="tag" href="../../tag/projet/">projet</a><a class="tag" href="../../tag/open-source/">open-source</a><a class="tag" href="../../tag/debian/">debian</a><a class="tag" href="../../tag/sysadmin/">sysadmin</a><a class="tag" href="../../tag/sauvegarde/">sauvegarde</a><a class="tag" href="../../tag/blog-statique/">blog-statique</a><a class="tag" href="../../tag/tutoriel/">tutoriel</a><a class="tag" href="../../tag/hebergement/">hebergement</a><a class="tag" href="../../tag/seo/">seo</a><a class="tag" href="../../tag/auto-hebergement/">auto-hebergement</a></p></details></aside>
+    </div>
+    <script>
+    // Seul JS du site : replie la sidebar en burger sur mobile (état par défaut).
+    if (matchMedia('(max-width:800px)').matches) {
+        document.querySelectorAll('.sb-menu').forEach(function (d) { d.open = false; });
+    }
+    </script>
+    <footer>
+        <nav style="margin-bottom:.6rem">
+            <a href="../../">Blog</a><a href="https://bazmati.github.io/basile-malin-cv-2026/" rel="noopener">CV</a><a href="https://github.com/bazmati" rel="noopener">GitHub</a><a href="feed.xml">RSS</a> ·
+            <a href="../../mentions-legales/">Mentions légales</a>
+        </nav>
+        Basile Malin — généré statiquement en PHP, auto-hébergé.<br>
+        Contact : <a href="mailto:basilemalin@gmx.fr">basilemalin@gmx.fr</a>
+    </footer>
+</div>
+</body>
+</html>
