@@ -281,19 +281,25 @@ function site_css(array $theme = []): string
         body { font:17px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); margin:0;
                /* Sticky footer : le contenu occupe au moins l'écran, le footer reste en bas */
                min-height:100vh; display:flex; flex-direction:column; }
-        .wrap { flex:1; width:100%; margin:0 auto; padding:1.5rem 2rem; }
+        .wrap { flex:1; width:100%; margin:0 auto; padding:0rem 2rem; }
         /* Header sticky : la nav reste toujours accessible, mobile inclus */
         header { position:sticky; top:0; z-index:10; background:var(--bg);
-                 border-bottom:2px solid var(--accent); margin-bottom:2rem; }
+                 border-bottom:2px solid var(--accent); box-shadow: 5px 5px 10px var(--accent); }
         header h1 a { color:var(--ink); text-decoration:none; }
         header h1 a span { color:var(--accent); }
         .logo { vertical-align:-4px; margin-right:.4rem; border-radius:6px; }
         /* Nav : plus lisible que le fil d'Ariane (plus grande, plus grasse) */
         nav a { color:var(--muted); text-decoration:none; margin-right:1rem; font-size:1.05rem; font-weight:600; }
         nav a:hover { color:var(--accent); }
-        /* Header 3 zones : marque à gauche | nav centrée | CTA à droite */
-        header { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:1rem; }
-        header h1 { margin:0; font-size:1.35rem; }
+        /* Header 3 zones dans .header-inner : marque | nav centrée | CTA.
+        Le <header> lui-même est sorti de div.wrap (comme le footer) :
+        bande sticky PLEINE LARGEUR — plus de couture ivoire visible
+        de part et d'autre quand on fait défiler le hero. */
+        .header-inner { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:1rem; }
+        /* Marque à la hauteur du logo : 3.75rem = 60px de line-box, pile
+        la hauteur du logo (width=80 height=60 dans le layout). Pour un
+        cran en plus ou en moins, changer CE seul font-size. */
+        .header-inner h1 { margin:0; font-size:3.75rem; line-height:1; }
         .brand { justify-self:start; }
         .nav-center { justify-self:center; }
         .nav-cta { justify-self:end; display:flex; align-items:center; }
@@ -350,7 +356,24 @@ function site_css(array $theme = []): string
         cuivre/anthracite 5.42:1 (grands titres et mots-clés uniquement). */
         .hero-band { width:100vw; margin:0 0 2.5rem; margin-left:calc(50% - 50vw);
                      background:var(--ink); color:var(--bg); text-align:center;
-                     padding:3.5rem 2rem 3.2rem; }
+                     padding:3.5rem 2rem 3.2rem;
+                     /* Hero plein écran : hauteur = viewport moins le
+                     header (~2.5rem de compensation), titre/accroche/CTA
+                     centrés verticalement, chevron d'appel au scroll
+                     en bas de bande. */
+                     min-height:calc(100vh - 2.5rem);
+                     display:flex; flex-direction:column; justify-content:center;
+                     position:relative; }
+        /* Chevron animé : « descendez, il y a du contenu » — renvoie à
+        l'ancre #contenu posée juste sous le hero. */
+        .hero-scroll { position:absolute; bottom:1rem; left:50%;
+                       transform:translateX(-50%); color:var(--bg); text-decoration:none;
+                       font-size:5rem; line-height:1; opacity:.8;
+                       animation:hero-bounce 2s ease-in-out infinite; }
+        .hero-scroll:hover { opacity:1; }
+        @keyframes hero-bounce { 0%,100% { transform:translateX(-50%) translateY(0); }
+                                 50%     { transform:translateX(-50%) translateY(.4rem); } }
+        @media (prefers-reduced-motion:reduce) { .hero-scroll { animation:none; } }
         .hero-band .hero-title { font-size:clamp(2.2rem, 5.5vw, 3.6rem); line-height:1.1;
                                 letter-spacing:-.02em; margin:0 0 .8rem; color:var(--bg); }
         .hero-band .hero-title span { color:var(--accent); }
@@ -396,8 +419,9 @@ function site_css(array $theme = []): string
                   background:var(--accent); color:var(--ink); }
         .foot-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:2rem; padding-bottom:1.5rem; }
         /* Marque du footer : logo + brand_html (le <span> « 64 » passe en
-        ivoire). 1.2rem bold = grand texte WCAG -> ivoire/cuivre ≈ 3.3:1 ≥ 3:1 ✓ */
-        .foot-logo { color:var(--ink); margin-bottom:.4rem; font-size:1.2rem; }
+        ivoire), à la hauteur du logo footer (36px) comme dans la nav.
+        2.25rem bold = grand texte WCAG -> ivoire/cuivre ≈ 3.3:1 ≥ 3:1 ✓ */
+        .foot-logo { color:var(--ink); margin-bottom:.4rem; font-size:2.25rem; line-height:1; }
         .foot-logo span { color:var(--bg); }
         .foot-brand p { margin:.3rem 0; line-height:1.6; }
         .foot-badges { font-size:.8rem; font-weight:600; }
@@ -414,20 +438,25 @@ function site_css(array $theme = []): string
         .foot-bar { display:flex; flex-wrap:wrap; gap:.4rem 1.5rem; justify-content:space-between;
                     border-top:1px solid color-mix(in srgb, var(--ink) 25%, var(--accent));
                     padding:.8rem 0 1.2rem; font-size:.8rem; color:var(--ink); }
+        /* Cartes « réalisations » : titre sur toute la largeur, puis texte
+        à gauche et image de couverture À DROITE (grille 62%/38%). Ce choix
+        remplace le titre superposé : une capture d'écran contient déjà du
+        texte, un titre par-dessus aurait fait « textes sur textes ». */
         .cards { display:grid; grid-template-columns:repeat(2, 1fr); gap:1rem; }
-        .cards a.card { display:grid; grid-template-columns:1fr 38%; gap:0 1rem; align-items:stretch;
+        .cards a.card { display:grid; grid-template-columns:1fr 38%; gap:0 1rem;
+                        align-items:stretch;
                         color:inherit; text-decoration:none;
                         border:1px solid color-mix(in srgb, var(--ink) 15%, var(--bg));
                         border-radius:10px; padding:1rem; background:var(--bg);
                         transition: border-color .25s ease, transform .25s ease; }
         .cards a.card:hover { border-color:var(--accent); transform:translateY(-3px); }
         .cards a.card.no-cover { grid-template-columns:1fr; }
-        .cards a.card > h2 { grid-column:1; margin:0 0 .2rem; font-size:1.15rem; line-height:1.35; }
+        .cards a.card > h2 { grid-column:1 / -1; margin:0 0 .3rem; font-size:1.15rem; line-height:1.35; }
         .cards a.card .card-body { grid-column:1; min-width:0; }
         .card .meta { font-size:.85rem; }
         .cards a.card p { margin:.45rem 0 0; font-size:.92rem; color:var(--muted); }
-        .card img.cover { grid-column:2; grid-row:1 / span 2; width:100%; height:100%;
-                        min-height:150px; object-fit:cover; border-radius:8px; }
+        .card img.cover { grid-column:2; grid-row:2; width:100%; height:100%;
+                        min-height:150px; object-fit:cover; border-radius:8px; margin:0; }
         article img { max-width:100%; height:auto; border-radius:8px; display:block; margin:1.2rem auto; }
         /* Positionnement libre des images : ![alt](assets/x.jpg "classe") */
         article img.float-left  { float:left;  width:38%; margin:0 1.25rem .5rem 0; border-radius:8px; }
@@ -460,7 +489,7 @@ function site_css(array $theme = []): string
         .sidebar .tag { margin:0 .25rem .25rem 0; }
         .filter-chip { display:inline-block; background:var(--accent); color:#fff; border-radius:6px; padding:.15rem .7rem; font-size:.85rem; text-decoration:none; }
         .filter-chip:hover { background:var(--accent-dark); }
-        .crumbs { font-size:.85rem; color:var(--muted); margin-bottom:1.2rem; }
+        .crumbs { font-size:.85rem; color:var(--muted); margin:1.2rem 0 1.2rem 0; }
         .crumbs a { color:inherit; text-decoration:none; }
         .crumbs a:hover { color:var(--accent); }
         .crumbs .sep { margin:0 .35rem; opacity:.5; }
@@ -486,7 +515,10 @@ function site_css(array $theme = []): string
         .pagination a:hover { text-decoration:underline; }
         .pagination .disabled { color:color-mix(in srgb, var(--ink) 30%, var(--bg)); }
         @media (max-width:800px) {
-            header { grid-template-columns:1fr auto; row-gap:0; }
+            .header-inner { grid-template-columns:1fr auto; row-gap:0; }
+            /* Mobile : la marque repart à une taille de menu (sinon le
+            « Embase64 » à 60px déborde de la rangée burger). */
+            .header-inner h1 { font-size:1.6rem; line-height:1.1; }
             .burger { display:block; }
             /* Panneau du burger : caché par défaut, colonne sous le header.
             NB : un seul display ici (le display:none du bug précédent était
@@ -504,11 +536,13 @@ function site_css(array $theme = []): string
             .layout { grid-template-columns:1fr; }
             .sidebar { border-left:none; padding-left:0; border-top:1px solid color-mix(in srgb, var(--ink) 20%, var(--bg)); padding-top:1rem; }
             .cards { grid-template-columns:1fr; }
+            /* Carte empilée : titre -> image -> texte (l'image reste au
+            milieu, pas collée au titre). */
             .cards a.card { display:flex; flex-direction:column; }
-            .cards a.card > h2 { order:0; }
-            .card img.cover { order:1; grid-column:auto; grid-row:auto; width:100%; height:auto;
-                            min-height:170px; margin:.5rem 0 .6rem; }
-            .cards a.card .card-body { order:2; }
+            .cards a.card > h2 { order:0; grid-column:auto; }
+            .card img.cover { order:1; grid-column:auto; grid-row:auto; width:100%;
+                            height:auto; min-height:150px; margin:.4rem 0 .2rem; }
+            .cards a.card .card-body { order:2; grid-column:auto; }
             /* Footer : une seule colonne, barre légale empilée */
             .foot-grid { grid-template-columns:1fr; gap:1.5rem; }
             .foot-bar { flex-direction:column; gap:.2rem; }
@@ -599,6 +633,14 @@ function layout(string $title, string $description, string $body, array $config,
     $year = date('Y');
     $legal_line = trim((string) ($config['legal_line'] ?? ''));
 
+    // CSS de décoration du site (sites/<nom>/assets/css/*.css, copiés par
+    // build_site) : liés APRÈS le cœur -> peuvent surcharger la cascade.
+    $css_links = '';
+    foreach (($config['css_files'] ?? []) as $cssFile) {
+        $css_links .= '    <link rel="stylesheet" href="' . $root . 'assets/css/'
+                    . htmlspecialchars($cssFile) . "\">\n";
+    }
+
     return <<<HTML
 <!DOCTYPE html>
 <html lang="fr">
@@ -617,15 +659,17 @@ function layout(string $title, string $description, string $body, array $config,
     <link rel="alternate" type="application/rss+xml" href="{$root}feed.xml" title="{$config['site_name']}">
     <link rel="icon" href="{$root}assets/{$config['favicon']}" type="image/webp">
     <link rel="stylesheet" href="{$root}assets/style.css">
-    $crumb_script
+$css_links    $crumb_script
 </head>
 <body>
-<div class="wrap">
-    <header>
+<header>
+    <div class="wrap header-inner">
         <h1 class="brand"><a href="{$config['site_url']}/"><img class="logo" src="{$root}assets/{$config['favicon']}" alt="$brand_alt" width="80" height="60"> $brand_html</a></h1>
         <nav class="nav-center" id="nav-menu">$nav<span class="nav-cta-menu">$cta</span></nav>
         <div class="nav-cta">$cta $burger</div>
-    </header>
+    </div>
+</header>
+<div class="wrap">
     <div class="$layoutClass">
     <main>
     $body
@@ -661,7 +705,7 @@ function layout(string $title, string $description, string $body, array $config,
      <div class="wrap">
         <div class="foot-grid">
             <div class="foot-brand">
-                <strong class="foot-logo"><img class="logo" src="{$root}assets/{$config['favicon']}" alt="$brand_alt" width="36" height="27"> $brand_html</strong>
+                <strong class="foot-logo"><img class="logo" src="{$root}assets/{$config['favicon']}" alt="$brand_alt" width="48" height="36"> $brand_html</strong>
                 <p>$footer_note</p>
                 <p class="foot-badges">Aucun cookie · Aucun traceur · Hébergé en France</p>
             </div>
@@ -831,6 +875,22 @@ function build_site(string $name, string $siteDir): int
     if (!is_dir("$out/assets")) @mkdir("$out/assets", 0775, true);
     file_put_contents("$out/assets/style.css", site_css($CONFIG['theme'] ?? []));
 
+    // CSS de décoration par site : tout sites/<nom>/assets/css/*.css est
+    // copié vers dist/assets/css/ et lié APRÈS le cœur dans le <head>.
+    // Le cœur (généré : tokens + structure) reste commun aux sites, le
+    // fichier du site arrive après dans la cascade et peut donc tout
+    // surcharger. Découpage futur : un themes/ partagé le jour où deux
+    // clients réclament le même look.
+    $CONFIG['css_files'] = [];
+    if (is_dir("$siteDir/assets/css")) {
+        if (!is_dir("$out/assets/css")) @mkdir("$out/assets/css", 0775, true);
+        foreach (glob("$siteDir/assets/css/*.css") ?: [] as $cssFile) {
+            $cssName = basename($cssFile);
+            copy($cssFile, "$out/assets/css/$cssName");
+            $CONFIG['css_files'][] = $cssName;
+        }
+    }
+
     // Favicon / logo : process_assets convertit l'image en .webp — on référence
     // le nom converti, en RESPECTANT la valeur choisie dans config.php.
     // (Bug v1 corrigé : la valeur n'est plus écrasée par favicon.webp.)
@@ -935,6 +995,9 @@ function build_site(string $name, string $siteDir): int
             $cover = $a['image']
                 ? '<img class="cover" src="' . $p . 'assets/' . htmlspecialchars($a['image']) . '" alt="' . htmlspecialchars($a['image_alt']) . '" loading="lazy">'
                 : '';
+            // Carte : titre, puis texte à gauche / image à droite (le CSS
+            // place l'image en colonne 2 par grid-column, quel que soit
+            // l'ordre du DOM — mobile : titre, image, texte empilés).
             $cards .= '<a class="card' . ($a['image'] ? '' : ' no-cover') . '" href="' . $p . 'article/' . $a['slug'] . '/">'
                 . '<h2>' . htmlspecialchars($a['title']) . '</h2>'
                 . $cover
@@ -988,7 +1051,12 @@ function build_site(string $name, string $siteDir): int
                 . '<h1 class="hero-title">' . ($h['title_html'] ?? htmlspecialchars($h['title'] ?? $CONFIG['site_name'])) . '</h1>'
                 . (isset($h['subtitle']) ? '<p class="hero-sub">' . htmlspecialchars($h['subtitle']) . '</p>' : '')
                 . '<p class="hero-ctas">' . $heroCta . $heroCta2 . '</p>'
-                . '</section>';
+                // Chevron animé : appel au scroll vers le début du contenu
+                . '<a class="hero-scroll" href="#contenu" aria-label="Découvrir le contenu">&#9662;</a>'
+                . '</section>'
+                // Ancre cible : posée juste sous le hero, le scroll (smooth)
+                // s'arrête net au début du contenu, pas sur le haut du body.
+                . '<span id="contenu"></span>';
         }
 
         $jsonld_org = json_encode([
@@ -1147,14 +1215,16 @@ function build_site(string $name, string $siteDir): int
     }
 
     /* ---- Pages catégories et tags ---- */
-    // Rendu d'une page de liste (catégorie ou tag)
-    $render_list_page = function (string $label, array $list, string $title, string $filterType) use ($CONFIG, $out, $make_sidebar) {
+    // Rendu d'une page de liste (catégorie ou tag). $prefix : chemin relatif
+    // selon la profondeur de la page ('../../' pour /categorie/x/,
+    // '../' pour une URL vitrine à la racine).
+    $render_list_page = function (string $label, array $list, string $title, string $filterType, string $prefix = '../../') use ($CONFIG, $out, $make_sidebar) {
         $cards = '';
         foreach ($list as $a) {
             $cover = $a['image']
-                ? '<img class="cover" src="../../assets/' . htmlspecialchars($a['image']) . '" alt="' . htmlspecialchars($a['image_alt']) . '" loading="lazy">'
+                ? '<img class="cover" src="' . $prefix . 'assets/' . htmlspecialchars($a['image']) . '" alt="' . htmlspecialchars($a['image_alt']) . '" loading="lazy">'
                 : '';
-            $cards .= '<a class="card' . ($a['image'] ? '' : ' no-cover') . '" href="../../article/' . $a['slug'] . '/">'
+            $cards .= '<a class="card' . ($a['image'] ? '' : ' no-cover') . '" href="' . $prefix . 'article/' . $a['slug'] . '/">'
                 . '<h2>' . htmlspecialchars($a['title']) . '</h2>'
                 . $cover
                 . '<span class="card-body">'
@@ -1165,26 +1235,48 @@ function build_site(string $name, string $siteDir): int
         }
         $page = layout($title . ' — ' . $CONFIG['site_name'],
                        'Articles ' . $filterType . ' : ' . $title,
-                       '<p><a class="filter-chip" href="../../">&#10006; Retirer le filtre</a></p>'
+                       '<p><a class="filter-chip" href="' . $prefix . '">&#10006; Retirer le filtre</a></p>'
                        . '<h1>' . htmlspecialchars($title) . '</h1>'
                        . '<p class="meta">' . count($list) . ' article(s)</p>'
                        . '<section class="cards">' . $cards . '</section>',
-                       $CONFIG, null, '../../',
-                       $make_sidebar('../../'),
-                       [['label' => 'Accueil', 'rel' => '../../', 'abs' => $CONFIG['site_url'] . '/'],
+                       $CONFIG, null, $prefix,
+                       $make_sidebar($prefix),
+                       [['label' => 'Accueil', 'rel' => $prefix, 'abs' => $CONFIG['site_url'] . '/'],
                         ['label' => $title, 'rel' => '', 'abs' => '']]);
         return $page;
     };
 
+    // URL « vitrine » pour une catégorie : 'category_pages' =>
+    // ['realisations' => 'realisations'] sert la catégorie realisations à
+    // l'URL /realisations/ (profondeur 1) au lieu de /categorie/realisations/
+    // (profondeur 2). Différenciation voulue : pas d'URL technique visible.
+    // NB : ne pas choisir un slug déjà pris par une page statique.
+    $categoryPages = $CONFIG['category_pages'] ?? [];
+    // Canonical propre pour chaque page de liste (catégorie/tag) : sans
+    // cette étape, le layout générique laisse le canonical de l'accueil
+    // -> toutes ces pages signalent à Google être des copies de la page
+    // d'accueil (contenu dupliqué, excellence SEO oblige).
+    $set_canonical = function (string $page, string $url): string {
+        return preg_replace('#<link rel="canonical" href="[^"]*">#',
+                            '<link rel="canonical" href="' . $url . '">', $page)
+               ?? $page;
+    };
     foreach ($categories as $slug => $data) {
-        $dir = "$out/categorie/$slug";
+        $custom = $categoryPages[$slug] ?? null;
+        $catPath = $custom ? slugify($custom) : 'categorie/' . $slug;
+        $catUrl = $CONFIG['site_url'] . '/' . $catPath . '/';
+        $page = $render_list_page($data['label'], $data['articles'], $data['label'],
+                                  'par catégorie', $custom ? '../' : '../../');
+        $dir = "$out/$catPath";
         @mkdir($dir, 0775, true);
-        file_put_contents("$dir/index.html", $render_list_page($data['label'], $data['articles'], $data['label'], 'par catégorie'));
+        file_put_contents("$dir/index.html", $set_canonical($page, $catUrl));
     }
     foreach ($allTags as $slug => $data) {
+        $tagUrl = $CONFIG['site_url'] . '/tag/' . $slug . '/';
+        $page = $render_list_page($data['label'], $data['articles'], 'Tag : ' . $data['label'], 'par tag');
         $dir = "$out/tag/$slug";
         @mkdir($dir, 0775, true);
-        file_put_contents("$dir/index.html", $render_list_page($data['label'], $data['articles'], 'Tag : ' . $data['label'], 'par tag'));
+        file_put_contents("$dir/index.html", $set_canonical($page, $tagUrl));
     }
 
     /* ---- Page 404 ---- */
@@ -1233,14 +1325,14 @@ libres et morceaux de code présentés restent soumis à leurs licences d'origin
 </article>
 HTML;
     if (!is_dir("$out/mentions-legales")) @mkdir("$out/mentions-legales", 0775, true);
-    file_put_contents("$out/mentions-legales/index.html", layout(
+    file_put_contents("$out/mentions-legales/index.html", $set_canonical(layout(
         'Mentions légales — ' . $CONFIG['site_name'],
         'Mentions légales, hébergement et données personnelles du site ' . $CONFIG['site_name'] . '.',
         $ml_body,
         $CONFIG, null, '', $make_sidebar(''),
         [['label' => 'Accueil', 'rel' => '', 'abs' => $CONFIG['site_url'] . '/'],
          ['label' => 'Mentions légales', 'rel' => '', 'abs' => '']]
-    ));
+    ), $CONFIG['site_url'] . '/mentions-legales/'));
 
     /* ---- sitemap.xml ---- */
     $totalPages = 0; // pages de pagination du blog uniquement
@@ -1258,7 +1350,11 @@ HTML;
     foreach ($articles as $a) $add($a['url'], $a['date']);
     foreach ($pages as $p) $add($p['url'], date('Y-m-d'));
     for ($i = 2; $i <= $totalPages; $i++) $add($CONFIG['site_url'] . '/page/' . $i . '/', date('Y-m-d'));
-    foreach (array_keys($categories) as $slug) $add($CONFIG['site_url'] . '/categorie/' . $slug . '/', date('Y-m-d'));
+    foreach (array_keys($categories) as $slug) {
+        // URL vitrine (category_pages) ou chemin technique par défaut
+        $catPath = isset($categoryPages[$slug]) ? slugify($categoryPages[$slug]) : 'categorie/' . $slug;
+        $add($CONFIG['site_url'] . '/' . $catPath . '/', date('Y-m-d'));
+    }
     foreach (array_keys($allTags) as $slug) $add($CONFIG['site_url'] . '/tag/' . $slug . '/', date('Y-m-d'));
     $add($CONFIG['site_url'] . '/mentions-legales/', date('Y-m-d'));
     $sitemap .= "</urlset>\n";
