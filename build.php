@@ -25,6 +25,14 @@
  *      occupe toute la largeur (classe layout-single)
  *    - CSS : nav plus lisible, survols animés couleur accent,
  *      tableaux à en-tête accentué, cartes relevées au survol
+ *    - Nav mobile : menu burger (bouton hamburger/croix, panneau
+ *      déroulant en colonne, CTA inclus dans le menu, fermeture
+ *      au clic sur un lien)
+ *    - Sections h2 : chaque bloc introduit par un <h2> est enfermé
+ *      dans une <section> avec clearfix -> une image flottante ne
+ *      déborde jamais sur la section suivante
+ *    - Ligne '---' convertie en <hr> (au lieu d'un paragraphe "---")
+ *    - Fil d'Ariane : doublon « Accueil » supprimé
  *
  *  CONVENTION IMAGES : dans les .md, référencer TOUJOURS le nom
  *  d'origine (assets/atelier.jpg) : la conversion .webp et la
@@ -196,12 +204,28 @@ function markdown_to_html(string $md): string
         // Paragraphe (les lignes vides séparant)
         if (trim($line) === '') { $html .= "\n"; continue; }
 
+        // Séparateur thématique markdown : --- seul sur sa ligne -> <hr>
+        if (trim($line) === '---') { $html .= "<hr>\n"; continue; }
+
         $html .= '<p>' . inline($line) . "</p>\n";
     }
     if ($in_table) $flush_table();
     if ($in_quote) { $html .= "</blockquote>\n"; }
     if ($in_list) { $html .= "</ul>\n"; }
     if ($in_code) { $html .= "</code></pre>\n"; }
+
+    // Sections : chaque bloc commençant par un <h2> est enfermé dans une
+    // <section> munie d'un clearfix. Les images flottantes (float-left,
+    // float-right) restent ainsi DANS leur section : elles ne débordent
+    // plus sur le titre suivant. Le contenu éventuel placé avant le
+    // premier <h2> reste hors section (chapeau introductif).
+    $seg = preg_split('/(?=<h2>)/', $html, -1, PREG_SPLIT_NO_EMPTY);
+    if (is_array($seg) && count($seg) > 1) {
+        $html = '';
+        foreach ($seg as $s) {
+            $html .= str_starts_with($s, '<h2>') ? "<section>$s</section>" : $s;
+        }
+    }
     return $html;
 }
 
@@ -259,7 +283,10 @@ function site_css(array $theme = []): string
         header h1 { margin:0; font-size:1.35rem; }
         .brand { justify-self:start; }
         .nav-center { justify-self:center; }
-        .nav-cta { justify-self:end; }
+        .nav-cta { justify-self:end; display:flex; align-items:center; }
+        /* Copie du CTA dans le burger : invisible sur desktop (l'original
+        reste dans .nav-cta), affichée en bas du menu sur mobile. */
+        .nav-cta-menu { display:none; }
         /* CTA : fond encre / texte fond — AA sur les deux palettes.
         Le cuivre n'intervient qu'en bordure au survol, jamais en texte sur ivoire. */
         .cta { display:inline-block; background:var(--ink); color:var(--bg); text-decoration:none;
@@ -267,6 +294,8 @@ function site_css(array $theme = []): string
             border:2px solid transparent; transition: border-color .25s ease; }
         .cta:hover { border-color:var(--accent); }
         /* Survol des liens : transition douce vers la couleur d'accent */
+        /* Aération du contenu : desktop uniquement (sinon ça déborde sur mobile) */
+        @media (min-width:801px) { main { margin:0 13.5rem; } }
         a { transition: color .25s ease, border-color .25s ease, background-color .25s ease; }
         main a:not(.card):not(.tag):hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
         /* Accroche de la page d'accueil */
@@ -309,6 +338,11 @@ function site_css(array $theme = []): string
         jamais faire glisser le footer dans le trou */
         article::after { content:""; display:table; clear:both; }
         footer { clear:both; }
+        /* Sections markdown (une par <h2>) : clearfix local -> une image
+        flottante ne déborde jamais sur la section suivante. margin-top
+        compensé pour garder le même rythme vertical qu'avant. */
+        article section::after { content:""; display:table; clear:both; }
+        article section > h2:first-child { margin-top:2rem; }
         /* Réservation d'espace -> pas de saut de texte au chargement (CLS) */
         .hero { width:100%; aspect-ratio:16/9; object-fit:cover; }
         .layout { display:grid; grid-template-columns:1fr 280px; gap:2.5rem; align-items:start; }
@@ -334,12 +368,19 @@ function site_css(array $theme = []): string
         .crumbs .sep { margin:0 .35rem; opacity:.5; }
         .crumbs span:last-child { color:var(--ink); }
         /* Accessibilité clavier : focus visible */
-        a:focus-visible, a.tag:focus-visible, .card:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+        a:focus-visible, a.tag:focus-visible, .card:focus-visible, .burger:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
         /* Burger mobile de la sidebar : <details> natif, replié sur mobile, déroulé sur desktop */
         .sb-menu summary { cursor:pointer; font-size:.85rem; text-transform:uppercase; letter-spacing:.05em;
                            color:var(--accent); font-weight:600; padding:.4rem 0; }
         .sb-menu summary::marker { content:"▸ "; color:var(--accent); }
         .sb-menu[open] summary::marker { content:"▾ "; }
+        /* Burger mobile de la nav : caché sur desktop, visible <= 800px.
+        Les icônes hamburger/croix basculent via aria-expanded. */
+        .burger { display:none; background:none; border:0; cursor:pointer; padding:.35rem .5rem; margin-left:.6rem; color:var(--ink); }
+        .burger svg { display:block; }
+        .burger .icon-close { display:none; }
+        .burger[aria-expanded="true"] .icon-open { display:none; }
+        .burger[aria-expanded="true"] .icon-close { display:block; }
         @media (min-width:801px) { .sb-menu summary { display:none; } }
         /* Pagination */
         .pagination { display:flex; gap:1rem; align-items:center; justify-content:space-between; margin:2rem 0; font-size:.9rem; }
@@ -347,9 +388,21 @@ function site_css(array $theme = []): string
         .pagination a:hover { text-decoration:underline; }
         .pagination .disabled { color:color-mix(in srgb, var(--ink) 30%, var(--bg)); }
         @media (max-width:800px) {
-            header { grid-template-columns:1fr auto; row-gap:.4rem; }
-            .nav-center { grid-column:1 / -1; justify-self:start; display:flex; flex-wrap:wrap; gap:.2rem 1rem; }
-            .nav-center a { margin-right:0; }
+            header { grid-template-columns:1fr auto; row-gap:0; }
+            .burger { display:block; }
+            /* Panneau du burger : caché par défaut, colonne sous le header.
+            NB : un seul display ici (le display:none du bug précédent était
+            écrasé par le display:flex d'après — maintenant seul .open affiche). */
+            .nav-center { grid-column:1 / -1; grid-row:2; justify-self:stretch; display:none; flex-direction:column;
+                          padding:.4rem 0 .8rem; border-top:1px solid color-mix(in srgb, var(--ink) 15%, var(--bg)); }
+            .nav-center.open { display:flex; }
+            .nav-center a { margin-right:0; padding:.55rem 0; font-size:1.1rem;
+                            border-bottom:1px solid color-mix(in srgb, var(--ink) 8%, var(--bg)); }
+            .nav-center a:last-child { border-bottom:0; }
+            /* Mobile : le CTA vit dans le burger, plus dans l'en-tête */
+            .nav-cta .cta { display:none; }
+            .nav-cta-menu { display:block; padding:.55rem 0 .2rem; }
+            .nav-cta-menu .cta { display:inline-block; margin-top:.4rem; }
             .layout { grid-template-columns:1fr; }
             .sidebar { border-left:none; padding-left:0; border-top:1px solid color-mix(in srgb, var(--ink) 20%, var(--bg)); padding-top:1rem; }
             .cards { grid-template-columns:1fr; }
@@ -409,6 +462,14 @@ function layout(string $title, string $description, string $body, array $config,
             . htmlspecialchars($config['cta']['label'] ?? 'Contact') . '</a>';
     }
 
+    // Bouton burger (mobile uniquement, masqué en CSS au-delà de 800px) :
+    // deux SVG inline — hamburger (ouvert) et croix (fermé) — pilotés par
+    // aria-expanded, le JS du layout fait la bascule. Zéro dépendance.
+    $burger = '<button class="burger" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Ouvrir le menu">'
+        . '<svg class="icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>'
+        . '<svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>'
+        . '</button>';
+
     $hasSidebar = trim($sidebar) !== '';
     $sidebar_html = $hasSidebar
         ? '<aside class="sidebar">' . $sidebar . '</aside>'
@@ -451,8 +512,8 @@ function layout(string $title, string $description, string $body, array $config,
 <div class="wrap">
     <header>
         <h1 class="brand"><a href="{$config['site_url']}/"><img class="logo" src="{$root}assets/{$config['favicon']}" alt="$brand_alt" width="80" height="60"> $brand_html</a></h1>
-        <nav class="nav-center">$nav</nav>
-        <div class="nav-cta">$cta</div>
+        <nav class="nav-center" id="nav-menu">$nav<span class="nav-cta-menu">$cta</span></nav>
+        <div class="nav-cta">$cta $burger</div>
     </header>
     <div class="$layoutClass">
     <main>
@@ -465,6 +526,24 @@ function layout(string $title, string $description, string $body, array $config,
     if (matchMedia('(max-width:800px)').matches) {
         document.querySelectorAll('.sb-menu').forEach(function (d) { d.open = false; });
     }
+    // Menu burger de la nav (mobile) : ouverture/fermeture + refermer au clic sur un lien.
+    (function () {
+        var burger = document.querySelector('.burger');
+        var menu = document.getElementById('nav-menu');
+        if (!burger || !menu) return;
+        burger.addEventListener('click', function () {
+            var open = menu.classList.toggle('open');
+            burger.setAttribute('aria-expanded', open);
+            burger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+        });
+        menu.addEventListener('click', function (e) {
+            if (e.target.closest('a')) {
+                menu.classList.remove('open');
+                burger.setAttribute('aria-expanded', 'false');
+                burger.setAttribute('aria-label', 'Ouvrir le menu');
+            }
+        });
+    })();
     </script>
     <footer>
         <nav style="margin-bottom:.6rem">
@@ -556,6 +635,9 @@ function rewrite_asset_urls(string $html, array $map): string
 // Le dernier élément (page courante) est un texte simple, pas un lien.
 function crumbs_html(array $items, string $root): string
 {
+    // Doublon « Accueil » : les tableaux d'appel contiennent souvent déjà
+    // une entrée Accueil, que ce helper préfixe lui aussi -> on la retire.
+    while (($items[0]['label'] ?? '') === 'Accueil') array_shift($items);
     $html = '<nav class="crumbs"><a href="' . $root . '">Accueil</a>';
     $last = array_pop($items);
     foreach ($items as $it) {
@@ -567,6 +649,8 @@ function crumbs_html(array $items, string $root): string
 
 function crumbs_jsonld(array $items, string $siteUrl): string
 {
+    // Même règle que crumbs_html : pas de « Accueil » en double dans le JSON-LD.
+    while (($items[0]['label'] ?? '') === 'Accueil') array_shift($items);
     $list = [[
         '@type' => 'ListItem', 'position' => 1,
         'name' => 'Accueil', 'item' => $siteUrl . '/',

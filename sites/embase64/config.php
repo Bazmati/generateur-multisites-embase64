@@ -33,6 +33,7 @@ return [
     // Pages du vitrine : « accueil » sert d'index, les autres ont leur slug
     'menu' => [
         ['label' => 'Accueil',      'slug' => ''],
+        ['label' => 'À propos',   'slug' => 'about'],
         ['label' => 'Services',     'slug' => 'services'],
         ['label' => 'Tarifs',       'slug' => 'tarifs'],
         ['label' => 'Réalisations', 'slug' => 'categorie/realisations'],
