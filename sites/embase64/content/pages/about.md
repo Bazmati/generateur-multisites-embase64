@@ -23,7 +23,7 @@ La plupart des sites sont livrés par une agence, hébergés on ne sait où, pui
 
 Vous accédez à vos projets web, applicatifs et d'hébergement par un seul point de contact : celui qui écrit le code est celui qui fait tourner le serveur et qui répond quand vous appelez.
 
-## Règle n° 1 : la sécurité et la loi
+## Règle n° 1 : la sécurité et la loi {.dark}
 
 ![EMPLACEMENT IMAGE 3 : cadenas, écran de connexion ou bouclier (recherche stock libre : cybersécurité cadenas, sécurité informatique bouclier)](assets/about-securite.jpg "float-right")
 
