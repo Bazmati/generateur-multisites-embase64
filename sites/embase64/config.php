@@ -46,4 +46,10 @@ return [
     // Mentions légales : éditeur professionnel (micro-entreprise)
     'editor_status' => 'exploitant une micro-entreprise (micro-entrepreneur)',
     'schema_type'   => 'ProfessionalService',
+
+    'hero' => [
+        'title_html' => 'La base de votre <span>numérique</span>',
+        'subtitle'   => 'Sites, applications et serveurs : la même personne conçoit, livre et fait tourner votre numérique, en Bretagne.',
+        'cta2'       => ['label' => 'Découvrir les services', 'href' => 'services/'],
+    ],
 ];

@@ -1,36 +1,30 @@
 ---
 title: Embase64 — la base de votre numérique
 description: Sites, applications et serveurs : la même personne conçoit, livre et fait tourner votre numérique, sur des serveurs hébergés en Bretagne.
-category: Réalisations
-image: assets/logo-embase64.jpg
-image_alt: Illustration : terminal stylisé affichant une pipeline GitHub Actions avec des étapes vertes en cascades et une coche finale, sur fond sombre aux accents verts
 ---
 
+## Ce qu'on fait {.dark}
 
-## La base de votre numérique
+- **Sites vitrines sur mesure** : rapides, bien référencés, sans dépendance à une plateforme
+- **Applications métier** : réservations, adhérents, chantiers, stock, facturation
+- **Hébergement et maintenance** : vos données sur mes serveurs, en Bretagne
 
-Une embase, c'est la pièce qui porte le composant. Embase64, c'est
-l'entreprise qui construit la base de votre activité numérique : votre
-site, votre application, votre hébergement — livrés par la même
-personne qui en assure la maintenance.
+Un seul interlocuteur, de la première maquette à la sauvegarde nocturne.
 
-### Ce qu'on fait
+## Pourquoi c'est différent
 
-- **Sites vitrines sur mesure** : rapides, référencés, sans dépendance
-- **Applications métier** : gestion, réservations, adhérents, paiement
-- **Hébergement et maintenance** : vos données sur nos serveurs, en Bretagne
+![EMPLACEMENT IMAGE 1 : atelier ou bureau de développeur, deux écrans de code (recherche stock libre : développeur code, double écran, atelier numérique)](assets/accueil-atelier.png "float-right")
 
-### Pourquoi c'est différent
+La plupart des prestataires livrent un site puis disparaissent. Ici, celui qui écrit le code est celui qui exploite le serveur, applique les mises à jour et répond quand vous appelez.
 
-La plupart des prestataires livrent un site puis disparaissent. Ici,
-celui qui écrit le code est celui qui exploite le serveur, applique les
-mises à jour et répond quand vous appelez. Sauvegardes documentées,
-procédures publiques, tests automatisés : votre site repose sur une
-base vérifiable.
+Sauvegardes documentées, procédures publiques, tests automatisés : votre site repose sur une **base vérifiable**, pas sur des promesses.
 
-![L'atelier Embase64](assets/logo-embase64.jpg "float-left")
-> Vos données restent sur nos serveurs, en France. Aucun traceur,
-> aucune dépendance à une plateforme.
+## Vos données restent en France {.dark}
 
-**Découvrez nos [services](services/), consultez nos
-[tarifs](tarifs/) ou [contactez-nous](contact/).**
+Aucun cookie, aucun traceur, aucune dépendance à une plateforme : les sites Embase64 sont statiques et auto-hébergés. Le RGPD est respecté dès la conception, ce n'est pas une option de devis.
+
+## Une preuve, pas des promesses
+
+GéoMonkey, plateforme associative complète en production sur geomonkey.fr : espaces membres, événements, médias, paiement en ligne, plus de 400 tests automatisés. Une association y tourne au quotidien ; votre projet aura la même exigence.
+
+Découvrez les [services](services/), consultez les [tarifs](tarifs/) ou [contactez-moi](contact/) directement.

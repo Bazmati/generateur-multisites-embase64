@@ -33,6 +33,9 @@
  *      déborde jamais sur la section suivante
  *    - Ligne '---' convertie en <hr> (au lieu d'un paragraphe "---")
  *    - Fil d'Ariane : doublon « Accueil » supprimé
+ *    - Footer : bande couleur accent (cuivre, texte anthracite AA ≈ 5.4:1),
+ *      3 colonnes (marque + badges zéro traceur | navigation | contact + CTA)
+ *      + barre légale (© année, auteur, legal_line optionnelle) — responsive
  *
  *  CONVENTION IMAGES : dans les .md, référencer TOUJOURS le nom
  *  d'origine (assets/atelier.jpg) : la conversion .webp et la
@@ -195,10 +198,12 @@ function markdown_to_html(string $md): string
         }
         if ($in_list) { $html .= "</ul>\n"; $in_list = false; }
 
-        // Titres
-        if (preg_match('/^(#{1,6})\s+(.*)$/', $line, $m)) {
+        // Titres — classe optionnelle en fin de ligne : "## Titre {.dark}"
+        // (syntaxe kramdown, rétro-compatible : sans {.classe}, rien ne change)
+        if (preg_match('/^(#{1,6})\s+(.*?)\s*(?:\{\.\s*([a-z0-9-]+)\s*\})?$/i', $line, $m)) {
             $lvl = strlen($m[1]);
-            $html .= "<h$lvl>" . inline($m[2]) . "</h$lvl>\n";
+            $cls = isset($m[3]) && $m[3] !== '' ? ' class="' . $m[3] . '"' : '';
+            $html .= "<h$lvl$cls>" . inline($m[2]) . "</h$lvl>\n";
             continue;
         }
         // Paragraphe (les lignes vides séparant)
@@ -219,11 +224,19 @@ function markdown_to_html(string $md): string
     // float-right) restent ainsi DANS leur section : elles ne débordent
     // plus sur le titre suivant. Le contenu éventuel placé avant le
     // premier <h2> reste hors section (chapeau introductif).
-    $seg = preg_split('/(?=<h2>)/', $html, -1, PREG_SPLIT_NO_EMPTY);
+    // Une classe sur le <h2> ("## Titre {.dark}") remonte sur la <section> :
+    // la section sombre porte .sec.dark, le titre garde sa classe.
+    $seg = preg_split('/(?=<h2)/', $html, -1, PREG_SPLIT_NO_EMPTY);
     if (is_array($seg) && count($seg) > 1) {
         $html = '';
         foreach ($seg as $s) {
-            $html .= str_starts_with($s, '<h2>') ? "<section>$s</section>" : $s;
+            if (str_starts_with($s, '<h2')) {
+                preg_match('/^<h2(?:\s+class="([^"]*)")?/', $s, $hm);
+                $cls = 'sec' . (!empty($hm[1]) ? ' ' . $hm[1] : '');
+                $html .= "<section class=\"$cls\">$s</section>";
+            } else {
+                $html .= $s;
+            }
         }
     }
     return $html;
@@ -287,12 +300,17 @@ function site_css(array $theme = []): string
         /* Copie du CTA dans le burger : invisible sur desktop (l'original
         reste dans .nav-cta), affichée en bas du menu sur mobile. */
         .nav-cta-menu { display:none; }
-        /* CTA : fond encre / texte fond — AA sur les deux palettes.
-        Le cuivre n'intervient qu'en bordure au survol, jamais en texte sur ivoire. */
+        /* CTA : fond encre / texte fond — AA sur les deux palettes et sur le
+        fond cuivre du footer (encre/ivoire ≈ 15.7:1). Bordure encre au repos
+        (invisible sur fond encre), bordure ivoire + léger soulèvement au
+        survol : la couleur reste décorative, la lisibilité ne dépend que du
+        duo encre/ivoire. */
         .cta { display:inline-block; background:var(--ink); color:var(--bg); text-decoration:none;
-            padding:.45rem 1.1rem; border-radius:8px; font-weight:600; font-size:.95rem;
-            border:2px solid transparent; transition: border-color .25s ease; }
-        .cta:hover { border-color:var(--accent); }
+            padding:.55rem 1.25rem; border-radius:10px; font-weight:700; font-size:1rem;
+            border:2px solid var(--ink);
+            transition: border-color .25s ease, transform .25s ease; }
+        .cta:hover { border-color:var(--bg); transform:translateY(-2px); }
+        .cta:focus-visible { outline:2px solid var(--bg); outline-offset:2px; }
         /* Survol des liens : transition douce vers la couleur d'accent */
         /* Aération du contenu : desktop uniquement (sinon ça déborde sur mobile) */
         @media (min-width:801px) { main { margin:0 13.5rem; } }
@@ -302,6 +320,55 @@ function site_css(array $theme = []): string
         .hero-intro { font-size:1.05rem; line-height:1.8; margin:0 0 2rem; padding:1.2rem 1.5rem;
                       border-left:3px solid var(--accent); background:color-mix(in srgb, var(--accent) 7%, var(--bg)); border-radius:0 8px 8px 0; }
         article h2 { margin-top:2rem; }
+        /* ===== Design system « premium pass » ===== */
+        /* Police : system-ui conservée (zéro téléchargement, vitesse max,
+        identité propre) — décision Embase64 du 7/12/2026. */
+        /* Échelle typographique fluide : le titre hero respire */
+        article h1 { font-size:clamp(2rem, 5vw, 3.2rem); line-height:1.15; letter-spacing:-.02em; margin:.5rem 0 1rem; }
+        article h2 { font-size:clamp(1.5rem, 3.2vw, 2.2rem); line-height:1.2; letter-spacing:-.015em; }
+        article h3 { font-size:clamp(1.15rem, 2vw, 1.35rem); }
+        /* Sections : respiration + variante sombre (.dark via "## Titre {.dark}")
+        Fond anthracite : texte ivoire (15.75:1 ✓), titres cuivre (5.42:1 ✓),
+        liens ivoire, textes secondaires ivoire fondue — jamais de gris clair
+        sur anthracite sans vérification AA. */
+        .sec { padding-bottom:.8rem; }
+        .sec.dark { background:var(--ink); color:var(--bg); border-radius:16px;
+                    padding:1.6rem 2rem 1.8rem; margin:2.2rem 0; }
+        .sec.dark > h2 { color:var(--accent); }
+        .sec.dark > h2:first-child { margin-top:0; }
+        .sec.dark a { color:var(--bg); }
+        .sec.dark a:hover { color:var(--accent); }
+        .sec.dark .meta, .sec.dark p { color:var(--bg); }
+        .sec.dark .meta { opacity:.75; }
+        .sec.dark strong { color:var(--bg); }
+        .sec.dark img.float-left, .sec.dark img.float-right { border-radius:12px; }
+        .sec.dark ul { color:var(--bg); }
+        /* ===== Bande héro pleine largeur (vitrine, config 'hero') =====
+        Pleine largeur malgré .wrap : le combo width:100vw + décalage
+        50%/50vw fait sortir le fond du conteneur centré (astuce full-bleed),
+        sans casser le header sticky. Contrastes : ivoire/anthracite 15.75:1,
+        cuivre/anthracite 5.42:1 (grands titres et mots-clés uniquement). */
+        .hero-band { width:100vw; margin:0 0 2.5rem; margin-left:calc(50% - 50vw);
+                     background:var(--ink); color:var(--bg); text-align:center;
+                     padding:3.5rem 2rem 3.2rem; }
+        .hero-band .hero-title { font-size:clamp(2.2rem, 5.5vw, 3.6rem); line-height:1.1;
+                                letter-spacing:-.02em; margin:0 0 .8rem; color:var(--bg); }
+        .hero-band .hero-title span { color:var(--accent); }
+        .hero-band .hero-sub { font-size:clamp(1.05rem, 2vw, 1.3rem); max-width:38rem;
+                               margin:0 auto 1.6rem; opacity:.85; }
+        .hero-band .hero-ctas { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin:0; }
+        /* CTA secondaire : contour ivoire sur fond anthracite */
+        .cta-ghost { background:transparent; color:var(--bg); border-color:var(--bg); }
+        .cta-ghost:hover { background:var(--bg); color:var(--ink); border-color:var(--bg); }
+        /* Le 100vw du hero peut dépasser d'un cheveu (barre de défilement) */
+        body { overflow-x:hidden; }
+        /* Boutons : flèche « aller plus loin » */
+        .cta::after { content:" →"; font-weight:700; }
+        /* Cartes : ombre douce, relève au survol */
+        .cards a.card { box-shadow:0 1px 3px color-mix(in srgb, var(--ink) 8%, transparent); }
+        .cards a.card:hover { box-shadow:0 6px 18px color-mix(in srgb, var(--ink) 12%, transparent); }
+        /* Séparateurs hr : trait discret, pas de bordure lourde */
+        article hr { border:0; border-top:1px solid color-mix(in srgb, var(--ink) 15%, var(--bg)); margin:2.2rem 0; }
         .meta { color:var(--muted); font-size:.9rem; }
         .tag { display:inline-block; background:color-mix(in srgb, var(--ink) 8%, var(--bg)); border-radius:6px; padding:0 .5rem; font-size:.8rem; }
         a.tag { color:inherit; text-decoration:none; }
@@ -316,19 +383,51 @@ function site_css(array $theme = []): string
         table { border-collapse:collapse; margin:1.2rem 0; width:100%; }
         th, td { border:1px solid color-mix(in srgb, var(--ink) 20%, var(--bg)); padding:.4rem .6rem; text-align:left; }
         th { background:color-mix(in srgb, var(--accent) 10%, var(--bg)); border-bottom:2px solid var(--accent); color:var(--accent-dark); }
-        footer { border-top:1px solid color-mix(in srgb, var(--ink) 20%, var(--bg)); margin-top:3rem; padding:1rem 0; color:var(--muted); font-size:.85rem; position: relative; bottom: -0px; width: 100%; height: 2.5rem;}
+        /* Footer : bande pleine largeur couleur accent (cuivre sur Embase64,
+        bleu sur le blog) — 3 colonnes puis barre légale.
+        CONTRASTES WCAG AA : sur fond accent, tout le texte courant est en
+        --ink (anthracite/cuivre ≈ 5.4:1). L'ivoire sur cuivre (≈ 3.3:1) ne
+        convient qu'aux grands textes : jamais au texte courant, jamais aux
+        liens. Les liens anthracite passent au survol par soulignement (le
+        changement de couleur cuivre-sur-cuivre serait invisible).
+        clear:both conservé : une image flottante ne doit jamais faire
+        glisser le footer dans le trou. */
+        footer { margin-top:3rem; padding:2rem 0 0; font-size:.9rem; clear:both;
+                  background:var(--accent); color:var(--ink); }
+        .foot-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:2rem; padding-bottom:1.5rem; }
+        /* Marque du footer : logo + brand_html (le <span> « 64 » passe en
+        ivoire). 1.2rem bold = grand texte WCAG -> ivoire/cuivre ≈ 3.3:1 ≥ 3:1 ✓ */
+        .foot-logo { color:var(--ink); margin-bottom:.4rem; font-size:1.2rem; }
+        .foot-logo span { color:var(--bg); }
+        .foot-brand p { margin:.3rem 0; line-height:1.6; }
+        .foot-badges { font-size:.8rem; font-weight:600; }
+        .foot-col h3 { font-size:.8rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink); margin:0 0 .6rem; }
+        /* Liens des pages en ivoire : 1.1rem bold ≈ 18.7px = seuil WCAG du
+        grand texte gras (18.66px) -> ivoire/cuivre ≈ 3.3:1 ≥ 3:1 ✓ (AA grand
+        texte). Au survol : anthracite (≈ 5.4:1 ✓) + soulignement. */
+        .foot-col a { display:block; color:var(--bg); text-decoration:none; padding:.2rem 0;
+                      font-weight:700; font-size:1.1rem; }
+        .foot-col a:hover { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
+        .foot-mail { margin:0 0 .8rem; line-height:1.5; }
+        .foot-mail a { color:var(--ink); font-weight:600; text-decoration:none; }
+        .foot-mail a:hover { text-decoration:underline; text-underline-offset:3px; }
+        .foot-bar { display:flex; flex-wrap:wrap; gap:.4rem 1.5rem; justify-content:space-between;
+                    border-top:1px solid color-mix(in srgb, var(--ink) 25%, var(--accent));
+                    padding:.8rem 0 1.2rem; font-size:.8rem; color:var(--ink); }
         .cards { display:grid; grid-template-columns:repeat(2, 1fr); gap:1rem; }
-        .cards a.card { display:flex; gap:1rem; align-items:flex-start; color:inherit; text-decoration:none;
-                        border:1px solid color-mix(in srgb, var(--ink) 15%, var(--bg)); border-radius:10px; padding:1rem; background:var(--bg);
+        .cards a.card { display:grid; grid-template-columns:1fr 38%; gap:0 1rem; align-items:stretch;
+                        color:inherit; text-decoration:none;
+                        border:1px solid color-mix(in srgb, var(--ink) 15%, var(--bg));
+                        border-radius:10px; padding:1rem; background:var(--bg);
                         transition: border-color .25s ease, transform .25s ease; }
         .cards a.card:hover { border-color:var(--accent); transform:translateY(-3px); }
-        .cards h2 { margin:0 0 .2rem; font-size:1.15rem; line-height:1.35; }
+        .cards a.card.no-cover { grid-template-columns:1fr; }
+        .cards a.card > h2 { grid-column:1; margin:0 0 .2rem; font-size:1.15rem; line-height:1.35; }
+        .cards a.card .card-body { grid-column:1; min-width:0; }
         .card .meta { font-size:.85rem; }
         .cards a.card p { margin:.45rem 0 0; font-size:.92rem; color:var(--muted); }
-        /* Vignette à droite : grande, pleine hauteur de la carte */
-        .cards a.card { align-items:stretch; }
-        .card img.cover { order:2; flex:0 0 38%; width:38%; min-height:150px;object-fit:cover; border-radius:8px; }
-        .card .card-body { flex:1; min-width:0; }
+        .card img.cover { grid-column:2; grid-row:1 / span 2; width:100%; height:100%;
+                        min-height:150px; object-fit:cover; border-radius:8px; }
         article img { max-width:100%; height:auto; border-radius:8px; display:block; margin:1.2rem auto; }
         /* Positionnement libre des images : ![alt](assets/x.jpg "classe") */
         article img.float-left  { float:left;  width:38%; margin:0 1.25rem .5rem 0; border-radius:8px; }
@@ -337,7 +436,6 @@ function site_css(array $theme = []): string
         /* Clearfix : une image flottante plus haute que son texte ne doit
         jamais faire glisser le footer dans le trou */
         article::after { content:""; display:table; clear:both; }
-        footer { clear:both; }
         /* Sections markdown (une par <h2>) : clearfix local -> une image
         flottante ne déborde jamais sur la section suivante. margin-top
         compensé pour garder le même rythme vertical qu'avant. */
@@ -406,6 +504,14 @@ function site_css(array $theme = []): string
             .layout { grid-template-columns:1fr; }
             .sidebar { border-left:none; padding-left:0; border-top:1px solid color-mix(in srgb, var(--ink) 20%, var(--bg)); padding-top:1rem; }
             .cards { grid-template-columns:1fr; }
+            .cards a.card { display:flex; flex-direction:column; }
+            .cards a.card > h2 { order:0; }
+            .card img.cover { order:1; grid-column:auto; grid-row:auto; width:100%; height:auto;
+                            min-height:170px; margin:.5rem 0 .6rem; }
+            .cards a.card .card-body { order:2; }
+            /* Footer : une seule colonne, barre légale empilée */
+            .foot-grid { grid-template-columns:1fr; gap:1.5rem; }
+            .foot-bar { flex-direction:column; gap:.2rem; }
             .wrap { padding:1.5rem; }
             article img.float-left, article img.float-right { float:none; width:100%; margin:1.2rem 0; }
         }
@@ -488,6 +594,11 @@ function layout(string $title, string $description, string $body, array $config,
 
     $footer_note = $config['footer_note'] ?? $config['author'];
 
+    // Footer : année du copyright + ligne légale optionnelle (ex. SIRET,
+    // localisation) fournie par config.php ('legal_line'). Absente = rien.
+    $year = date('Y');
+    $legal_line = trim((string) ($config['legal_line'] ?? ''));
+
     return <<<HTML
 <!DOCTYPE html>
 <html lang="fr">
@@ -545,15 +656,32 @@ function layout(string $title, string $description, string $body, array $config,
         });
     })();
     </script>
+    </div><!-- /.wrap : le footer spanse toute la largeur de la page -->
     <footer>
-        <nav style="margin-bottom:.6rem">
-            $footer_nav ·
-            <a href="{$root}mentions-legales/">Mentions légales</a>
-        </nav>
-        $footer_note<br>
-        Contact : <a href="mailto:{$config['email']}">{$config['email']}</a>
+     <div class="wrap">
+        <div class="foot-grid">
+            <div class="foot-brand">
+                <strong class="foot-logo"><img class="logo" src="{$root}assets/{$config['favicon']}" alt="$brand_alt" width="36" height="27"> $brand_html</strong>
+                <p>$footer_note</p>
+                <p class="foot-badges">Aucun cookie · Aucun traceur · Hébergé en France</p>
+            </div>
+            <nav class="foot-col" aria-label="Navigation de pied de page">
+                <h3>Le site</h3>
+                $footer_nav
+                <a href="{$root}mentions-legales/">Mentions légales</a>
+            </nav>
+            <div class="foot-col">
+                <h3>Parlons-en</h3>
+                <p class="foot-mail"><a href="mailto:{$config['email']}">{$config['email']}</a><br>Réponse sous 24 h ouvrées</p>
+                $cta
+            </div>
+        </div>
+        <div class="foot-bar">
+            <span>© $year {$config['site_name']} — {$config['author']}</span>
+            <span>$legal_line</span>
+        </div>
+     </div>
     </footer>
-</div>
 </body>
 </html>
 HTML;
@@ -613,6 +741,15 @@ function process_assets(string $srcDir, string $dstDir): array
         imagedestroy($src);
 
         $map[$f] = "$name.webp";
+    }
+
+    // Polices auto-hébergées : assets/fonts/ -> dist/assets/fonts/ (copie
+    // directe, woff2 déjà optimisé — le CSS référence fonts/<nom>.woff2)
+    if (is_dir("$srcDir/fonts")) {
+        if (!is_dir("$dstDir/fonts")) @mkdir("$dstDir/fonts", 0775, true);
+        foreach (scandir("$srcDir/fonts") ?: [] as $f) {
+            if (is_file("$srcDir/fonts/$f")) copy("$srcDir/fonts/$f", "$dstDir/fonts/$f");
+        }
     }
     return $map;
 }
@@ -798,13 +935,13 @@ function build_site(string $name, string $siteDir): int
             $cover = $a['image']
                 ? '<img class="cover" src="' . $p . 'assets/' . htmlspecialchars($a['image']) . '" alt="' . htmlspecialchars($a['image_alt']) . '" loading="lazy">'
                 : '';
-            $cards .= '<a class="card" href="' . $p . 'article/' . $a['slug'] . '/">'
-                . '<span class="card-body">'
+            $cards .= '<a class="card' . ($a['image'] ? '' : ' no-cover') . '" href="' . $p . 'article/' . $a['slug'] . '/">'
                 . '<h2>' . htmlspecialchars($a['title']) . '</h2>'
+                . $cover
+                . '<span class="card-body">'
                 . '<div class="meta"><time datetime="' . $a['date'] . '">' . $a['date_fr'] . '</time></div>'
                 . '<p>' . htmlspecialchars($a['description']) . '</p>'
                 . '</span>'
-                . $cover
                 . '</a>';
         }
         return $cards;
@@ -820,6 +957,40 @@ function build_site(string $name, string $siteDir): int
                 : '')
             . str_replace('%%ASSET:', 'assets/', $homePage['body_html'])
             . '</article>';
+
+        // Bande héro pleine largeur (optionnelle, config 'hero') :
+        //   'hero' => [
+        //     'title_html' => 'La base de votre <span>numérique</span>',  // span = cuivre
+        //     'subtitle'   => '…phrase d'accroche…',
+        //     'cta2'       => ['label' => 'Découvrir les services', 'href' => 'services/'],
+        //   ]
+        // Le CTA principal vient de config 'cta'. title_html est du HTML
+        // contrôlé par la config (pas du markdown utilisateur) : pas d'échappement,
+        // pour permettre le <span> cuivre.
+        $hero = '';
+        if (!empty($CONFIG['hero'])) {
+            $h = $CONFIG['hero'];
+            $heroCta = '';
+            if (!empty($CONFIG['cta'])) {
+                $heroHref = $CONFIG['cta']['href'] ?? '#';
+                if (!str_contains($heroHref, '://') && !str_starts_with($heroHref, 'mailto:')) {
+                    $heroHref = ltrim($heroHref, '/');
+                }
+                $heroCta = '<a class="cta" href="' . htmlspecialchars($heroHref) . '">'
+                    . htmlspecialchars($CONFIG['cta']['label'] ?? 'Contact') . '</a>';
+            }
+            $heroCta2 = '';
+            if (!empty($h['cta2'])) {
+                $heroCta2 = '<a class="cta cta-ghost" href="' . htmlspecialchars(ltrim($h['cta2']['href'] ?? '#', '/')) . '">'
+                    . htmlspecialchars($h['cta2']['label'] ?? 'En savoir plus') . '</a>';
+            }
+            $hero = '<section class="hero-band">'
+                . '<h1 class="hero-title">' . ($h['title_html'] ?? htmlspecialchars($h['title'] ?? $CONFIG['site_name'])) . '</h1>'
+                . (isset($h['subtitle']) ? '<p class="hero-sub">' . htmlspecialchars($h['subtitle']) . '</p>' : '')
+                . '<p class="hero-ctas">' . $heroCta . $heroCta2 . '</p>'
+                . '</section>';
+        }
+
         $jsonld_org = json_encode([
             '@context' => 'https://schema.org',
             '@type' => $CONFIG['schema_type'] ?? 'Organization',
@@ -833,7 +1004,7 @@ function build_site(string $name, string $siteDir): int
         file_put_contents("$out/index.html", layout(
             $CONFIG['site_name'],
             $CONFIG['description'],
-            $body . '<script type="application/ld+json">' . $jsonld_org . '</script>',
+            $hero . $body . '<script type="application/ld+json">' . $jsonld_org . '</script>',
             $CONFIG,
             $homePage['image'] ? $CONFIG['site_url'] . '/assets/' . $homePage['image'] : null,
             '',
@@ -983,13 +1154,13 @@ function build_site(string $name, string $siteDir): int
             $cover = $a['image']
                 ? '<img class="cover" src="../../assets/' . htmlspecialchars($a['image']) . '" alt="' . htmlspecialchars($a['image_alt']) . '" loading="lazy">'
                 : '';
-            $cards .= '<a class="card" href="../../article/' . $a['slug'] . '/">'
+            $cards .= '<a class="card' . ($a['image'] ? '' : ' no-cover') . '" href="../../article/' . $a['slug'] . '/">'
+                . '<h2>' . htmlspecialchars($a['title']) . '</h2>'
+                . $cover
                 . '<span class="card-body">'
                 . '<div class="meta">' . $a['date_fr'] . '</div>'
-                . '<h2>' . htmlspecialchars($a['title']) . '</h2>'
                 . '<p>' . htmlspecialchars($a['description']) . '</p>'
                 . '</span>'
-                . $cover
                 . '</a>';
         }
         $page = layout($title . ' — ' . $CONFIG['site_name'],
