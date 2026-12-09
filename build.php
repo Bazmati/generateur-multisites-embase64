@@ -38,6 +38,12 @@
  *      3 colonnes (marque + badges zéro traceur | navigation | contact + CTA)
  *      + barre légale (© année, auteur, legal_line optionnelle) — responsive
  *
+ *  NOUVEAUTÉ v2.1 : mentions légales en page .md par site.
+ *    Si content/pages/mentions-legales.md existe, elle est rendue par la
+ *    boucle des pages statiques (même style : sections, héro, fil d'Ariane,
+ *    canonical propre) et la version par défaut générée ici est SAUTÉE.
+ *    Un site sans page .md (futures vitrines) garde la génération auto.
+ *
  *  CONVENTION IMAGES : dans les .md, référencer TOUJOURS le nom
  *  d'origine (assets/atelier.jpg) : la conversion .webp et la
  *  réécriture des chemins sont automatiques.
@@ -719,6 +725,8 @@ $css_links    $crumb_script
                 <h3>Le site</h3>
                 $footer_nav
                 <a href="{$root}mentions-legales/">Mentions légales</a>
+                <a href="{$root}politique-de-confidentialite/">Politique de confidentialité</a>
+                <a href="{$root}conditions-generales-de-services/">Conditions de services</a>
             </nav>
             <div class="foot-col">
                 <h3>Parlons-en</h3>
@@ -1296,6 +1304,17 @@ function build_site(string $name, string $siteDir): int
     ));
 
     /* ---- Mentions légales (LCEN) ---- */
+    // v2.1 : mentions légales personnalisables par site. Si le site fournit
+    // sa propre page content/pages/mentions-legales.md, elle est déjà rendue
+    // par la boucle des pages statiques ci-dessus (même style : sections,
+    // héro possible, fil d'Ariane, canonical propre) -> on ne génère PAS la
+    // version par défaut ci-dessous. Un site sans page .md (futures
+    // vitrines) garde le comportement historique.
+    $hasMlPage = false;
+    foreach ($pages as $p) {
+        if ($p['slug'] === 'mentions-legales') { $hasMlPage = true; break; }
+    }
+    if (!$hasMlPage) {
     $owner = $CONFIG['author'];
     $host = $CONFIG['host_name'];
     $mail = $CONFIG['email'];
@@ -1339,6 +1358,7 @@ HTML;
         [['label' => 'Accueil', 'rel' => '', 'abs' => $CONFIG['site_url'] . '/'],
          ['label' => 'Mentions légales', 'rel' => '', 'abs' => '']]
     ), $CONFIG['site_url'] . '/mentions-legales/'));
+    } // fin if (!$hasMlPage) : pas d'écrasement de la page .md du site
 
     /* ---- sitemap.xml ---- */
     $totalPages = 0; // pages de pagination du blog uniquement
@@ -1362,7 +1382,9 @@ HTML;
         $add($CONFIG['site_url'] . '/' . $catPath . '/', date('Y-m-d'));
     }
     foreach (array_keys($allTags) as $slug) $add($CONFIG['site_url'] . '/tag/' . $slug . '/', date('Y-m-d'));
-    $add($CONFIG['site_url'] . '/mentions-legales/', date('Y-m-d'));
+    // v2.1 : si la page .md existe, son URL est déjà ajoutée par la boucle
+    // « foreach ($pages as $p) » ci-dessus -> pas de doublon dans le sitemap.
+    if (!$hasMlPage) $add($CONFIG['site_url'] . '/mentions-legales/', date('Y-m-d'));
     $sitemap .= "</urlset>\n";
     file_put_contents("$out/sitemap.xml", $sitemap);
 
@@ -1370,7 +1392,7 @@ HTML;
     $rss = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
         . '<rss version="2.0"><channel>' . "\n"
         . '  <title>' . htmlspecialchars($CONFIG['site_name']) . '</title>' . "\n"
-        . '  <link>' . $CONFIG['site_url'] . "/</link>\n"
+        . '  <link>' . $CONFIG['site_url'] . "</link>\n"
         . '  <description>' . htmlspecialchars($CONFIG['description']) . "</description>\n";
     foreach (array_slice($articles, 0, 10) as $a) {
         $rss .= "  <item>\n"
