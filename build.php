@@ -15,6 +15,7 @@
  *      php build.php embase64
  *
  *  NOUVEAUTÉS v2 (décembre 2026, retour de test terrain) :
+ *    - Logo : carré dans la nav (60×60) et dans le footer (72×72, plus gros)
  *    - Favicon/logo : la valeur de config.php est respectée et
  *      convertie en .webp (plus d'écrasement par favicon.webp)
  *    - Images positionnables : ![alt](assets/x.jpg "float-left")
@@ -285,9 +286,9 @@ function site_css(array $theme = []): string
         /* Header sticky : la nav reste toujours accessible, mobile inclus */
         header { position:sticky; top:0; z-index:10; background:var(--bg);
                  border-bottom:2px solid var(--accent); box-shadow: 5px 5px 10px var(--accent); }
-        header h1 a { color:var(--ink); text-decoration:none; }
+        header h1 a { color:var(--ink); text-decoration:none; display:inline-flex; align-items:center; gap:.4rem; }
         header h1 a span { color:var(--accent); }
-        .logo { vertical-align:-4px; margin-right:.4rem; border-radius:6px; }
+        .logo { border-radius:6px; flex:0 0 auto; }
         /* Nav : plus lisible que le fil d'Ariane (plus grande, plus grasse) */
         nav a { color:var(--muted); text-decoration:none; margin-right:1rem; font-size:1.05rem; font-weight:600; }
         nav a:hover { color:var(--accent); }
@@ -296,10 +297,12 @@ function site_css(array $theme = []): string
         bande sticky PLEINE LARGEUR — plus de couture ivoire visible
         de part et d'autre quand on fait défiler le hero. */
         .header-inner { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:1rem; }
-        /* Marque à la hauteur du logo : 3.75rem = 60px de line-box, pile
-        la hauteur du logo (width=80 height=60 dans le layout). Pour un
-        cran en plus ou en moins, changer CE seul font-size. */
-        .header-inner h1 { margin:0; font-size:3.75rem; line-height:1; }
+        /* Marque : logo CARRÉ 60×60 + brand_html alignés sur le MÊME axe
+        vertical (flex + align-items:center) — plus de vertical-align au
+        pixel près. line-height:1 : la hauteur de la ligne suit le logo
+        (60px), pas la typo. Pour changer la taille du logo, toucher les
+        attributs width/height du <img> SEULS : l'alignement suit seul. */
+        .header-inner h1 { margin:0; padding:3px; font-size:2.25rem; line-height:1; }
         .brand { justify-self:start; }
         .nav-center { justify-self:center; }
         .nav-cta { justify-self:end; display:flex; align-items:center; }
@@ -418,10 +421,13 @@ function site_css(array $theme = []): string
         footer { margin-top:3rem; padding:2rem 0 0; font-size:.9rem; clear:both;
                   background:var(--accent); color:var(--ink); }
         .foot-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:2rem; padding-bottom:1.5rem; }
-        /* Marque du footer : logo + brand_html (le <span> « 64 » passe en
-        ivoire), à la hauteur du logo footer (36px) comme dans la nav.
-        2.25rem bold = grand texte WCAG -> ivoire/cuivre ≈ 3.3:1 ≥ 3:1 ✓ */
-        .foot-logo { color:var(--ink); margin-bottom:.4rem; font-size:2.25rem; line-height:1; }
+        /* Marque du footer : logo CARRÉ 72×72 (plus gros que la nav, c'est
+        la signature) + brand_html alignés sur le même axe vertical, comme
+        dans la nav (flex + align-items:center). Le <span> « 64 » passe en
+        ivoire. 2.25rem bold = grand texte WCAG -> ivoire/cuivre ≈ 3.3:1
+        ≥ 3:1 ✓ */
+        .foot-logo { display:inline-flex; align-items:center; gap:.4rem;
+                     color:var(--ink); margin-bottom:.4rem; font-size:2.25rem; line-height:1; }
         .foot-logo span { color:var(--bg); }
         .foot-brand p { margin:.3rem 0; line-height:1.6; }
         .foot-badges { font-size:.8rem; font-weight:600; }
@@ -664,7 +670,7 @@ $css_links    $crumb_script
 <body>
 <header>
     <div class="wrap header-inner">
-        <h1 class="brand"><a href="{$config['site_url']}/"><img class="logo" src="{$root}assets/{$config['favicon']}" alt="$brand_alt" width="80" height="60"> $brand_html</a></h1>
+        <h1 class="brand"><a href="{$config['site_url']}/"><img class="logo" src="{$root}assets/{$config['favicon']}" alt="$brand_alt" width="60" height="60"> $brand_html</a></h1>
         <nav class="nav-center" id="nav-menu">$nav<span class="nav-cta-menu">$cta</span></nav>
         <div class="nav-cta">$cta $burger</div>
     </div>
@@ -705,7 +711,7 @@ $css_links    $crumb_script
      <div class="wrap">
         <div class="foot-grid">
             <div class="foot-brand">
-                <strong class="foot-logo"><img class="logo" src="{$root}assets/{$config['favicon']}" alt="$brand_alt" width="48" height="36"> $brand_html</strong>
+                <strong class="foot-logo"><img class="logo" src="{$root}assets/{$config['favicon']}" alt="$brand_alt" width="72" height="72"> $brand_html</strong>
                 <p>$footer_note</p>
                 <p class="foot-badges">Aucun cookie · Aucun traceur · Hébergé en France</p>
             </div>
