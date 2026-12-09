@@ -5,7 +5,7 @@ description: Sites, applications et serveurs : la même personne conçoit, livre
 
 ## Ce qu'on fait {.dark}
 
-- **Sites vitrines sur mesure** : rapides, bien référencés, sans dépendance à une plateforme
+- **Sites vitrines sur mesure** : rapides, propres, sans dépendance à une plateforme
 - **Applications métier** : réservations, adhérents, chantiers, stock, facturation
 - **Hébergement et maintenance** : vos données sur mes serveurs, en Bretagne
 
@@ -15,13 +15,19 @@ Un seul interlocuteur, de la première maquette à la sauvegarde nocturne.
 
 ![EMPLACEMENT IMAGE 1 : atelier ou bureau de développeur, deux écrans de code (recherche stock libre : développeur code, double écran, atelier numérique)](assets/accueil-atelier.png "float-right")
 
-La plupart des prestataires livrent un site puis disparaissent. Ici, celui qui écrit le code est celui qui exploite le serveur, applique les mises à jour et répond quand vous appelez.
+Un projet numérique, c'est souvent une chaîne coupée en trois : l'agence qui livre le site, l'hébergeur qu'on ne connaît pas, le dépanneur qui n'a pas écrit le code. À chaque maillon, une question sans réponse, un ping-pong entre prestataires, une panne qui traîne parce que personne n'a la vue d'ensemble.
 
-Sauvegardes documentées, procédures publiques, tests automatisés : votre site repose sur une **base vérifiable**, pas sur des promesses.
+Ici, les trois métiers sont dans la même main. Celui qui écrit votre code est celui qui configure le serveur, applique les mises à jour, surveille les sauvegardes et décroche quand vous appelez. Pas de renvoi de balle : la personne qui vous répond est la personne qui peut agir.
 
-## Vos données restent en France {.dark}
+Et parce qu'une promesse ne vaut rien sans preuve, tout est vérifiable : sauvegardes documentées, procédures publiées, tests automatisés rejoués à chaque modification. Votre site repose sur une base contrôlable, pas sur des paroles.
 
-Aucun cookie, aucun traceur, aucune dépendance à une plateforme : les sites Embase64 sont statiques et auto-hébergés. Le RGPD est respecté dès la conception, ce n'est pas une option de devis.
+## Sécurité et loi, dès la première ligne {.dark}
+
+**Sécurité applicative.** Authentification solide, protection CSRF, gestion fine des droits d'accès, requêtes préparées : chaque application est construite sur ces fondations, et des centaines de tests automatisés rejouent son comportement avant chaque mise en ligne.
+
+**Sécurité de l'hébergement.** HTTPS partout, sauvegardes régulières et documentées, surveillance continue, mises à jour appliquées. Vos données restent sur mes serveurs, en France. Et pour la vente en ligne, les données bancaires ne passent jamais chez moi : le paiement est traité par un prestataire certifié, en Europe.
+
+Le RGPD n'est pas une option de devis : c'est le point de départ.
 
 ## Une preuve, pas des promesses
 

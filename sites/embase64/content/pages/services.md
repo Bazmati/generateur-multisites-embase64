@@ -1,6 +1,6 @@
 ---
 title: Services
-description: Conception, développement, hébergement en France, réparation et entretien — quatre métiers, une seule personne, du premier croquis à la sauvegarde nocturne. Embase64, Vitré / Fougères / Rennes.
+description: Conception, développement, hébergement en France, sécurité applicative, réparation et entretien — quatre métiers, une seule personne, du premier croquis à la sauvegarde nocturne. Embase64, Vitré / Fougères / Rennes.
 ---
 
 ## Quatre métiers, une seule entreprise
@@ -10,9 +10,9 @@ description: Conception, développement, hébergement en France, réparation et 
 Embase64 vous accompagne sur **toute la vie de votre projet numérique** : le concevoir, le développer, l'héberger, puis le réparer et l'entretenir. Une seule entreprise, du premier croquis à la sauvegarde nocturne.
 
 - **Conception** : analyse du besoin, maquette, arborescence, devis détaillé
-- **Développement** : vitrines, sites commerce et applications métier
+- **Développement** : vitrines, e-commerce et applications métier
 - **Hébergement** : sur mes serveurs en France, ou chez un hébergeur adapté
-- **Réparation et entretien** : dépannage, mises à jour, forfaits
+- **Réparation et entretien** : dépannage, entretien matériel, forfaits
 
 ## Conception
 
@@ -38,32 +38,38 @@ Vous validez avant de payer : la maquette et l'arborescence sont approuvées ens
 
 ![EMPLACEMENT IMAGE 3 : développeur au travail devant du code (recherche stock libre : développeur code, double écran, poste de travail developer)](assets/services-developpement.png "float-right")
 
-Vitrines rapides et bien référencées, sites avec vente en ligne, applications métier : gestion de **réservations, d'adhérents, de chantiers, de stock ou de facturation**, pour les associations, l'industrie et le commerce.
+**Vitrines.** Deux chemins, deux usages. Ma vitrine sur mesure (builder maison, 100 % statique) pour la vitesse et la sobriété : pages à la main, rien à pirater, aucun traceur. Ou WordPress si vous voulez écrire vous-même : thème adapté, plugins triés au strict nécessaire, formation incluse. Vous avez déjà un site ? La reprise et la migration vers une stack propre préservent votre référencement.
 
-**Sur mesure, pas du gabarit.** Vos écrans suivent votre façon de travailler, pas l'inverse : les champs que vous remplissez tous les jours en premier, les rapports qui vous servent vraiment, rien de plus. Et votre site comme votre application s'utilisent aussi bien au téléphone qu'au bureau.
+**E-commerce.** Trois technologies selon votre cas : WooCommerce quand vous êtes déjà sous WordPress, PrestaShop pour une boutique qui devient sérieuse, ou le sur-mesure Symfony quand votre besoin ne rentre dans aucun cadre (abonnements, configurateurs, règles métier). Le paiement passe par un prestataire certifié — Stripe ou l'établissement de votre choix en Europe — sans commission de plateforme, et les données bancaires de vos clients ne transitent jamais par mon infrastructure.
 
-**Un socle éprouvé.** Le développement repose sur des outils stables, maintenus et documentés de longue date (**PHP, Symfony**) — pas sur du bricolage que personne ne pourra reprendre. La vente en ligne passe par des paiements sécurisés, sans les commissions d'une plateforme : votre boutique vous appartient.
+**Applications métier.** Gestion de **réservations, d'adhérents, de chantiers, de stock ou de facturation**, pour les associations, les artisans et commerçants, la restauration et l'industrie. Sur mesure, pas du gabarit : vos écrans suivent votre façon de travailler, pas l'inverse, et s'utilisent aussi bien au téléphone qu'au bureau.
+
+**Un socle éprouvé.** Le développement repose sur des outils stables, maintenus et documentés de longue date (**PHP, Symfony**) — pas sur du bricolage que personne ne pourra reprendre.
 
 **Testé avant d'arriver chez vous.** Des centaines de tests automatisés rejouent tout le comportement de votre outil à chaque modification : si un correctif casse quelque chose, je le sais avant vous. Chaque mise en production est documentée et réversible.
 
 **Le code est livré, documenté, et vous appartient.** Vous n'êtes prisonnier d'aucune plateforme ni d'aucun prestataire : un autre développeur pourrait reprendre votre outil demain. C'est votre propriété, pas mon otage.
 
-## Hébergement {.dark}
+## Sécurité applicative et hébergement {.dark}
 
-![EMPLACEMENT IMAGE 4 : baie de serveurs dans un datacenter (recherche stock libre : datacenter baie serveurs, fibre optique datacenter)](assets/services-hebergement.png "float-left")
+La sécurité n'est pas un supplément : elle porte les deux faces du métier.
 
-Deux formules, choisies selon votre volume réel de trafic :
+**Côté application.** Authentification solide, protection CSRF, gestion fine des droits d'accès, requêtes préparées, mots de passe jamais en clair. Chaque évolution passe par la chaîne de tests automatisés avant d'arriver chez vous : une régression se découvre chez moi, pas dans votre journée de travail. Le RGPD est respecté dès la conception — traitements documentés, consentements recueillis proprement, durées de conservation définies.
 
-- **Hébergement interne** : les vitrines et petites applications tournent sur mes serveurs, en France — sauvegardes régulières et documentées, certificats HTTPS, surveillance continue. Formules mensuelles, sans engagement long
-- **Hébergement externe** : pour un site commercial à gros trafic, j'accompagne la mise en ligne chez un hébergeur adapté, **en France ou en Europe**. Les accès sont créés **à votre nom** : je ne détiens vos identifiants que le temps de la prestation, puis tout vous est restitué documenté. Vos données ne quittent jamais l'UE
+**Côté hébergement.** Deux formules selon votre trafic réel :
 
-Dans les deux cas, le **RGPD** est respecté dès la conception, avec les traitements documentés et les durées de conservation définies.
+- **Interne** : les vitrines et petites applications tournent sur mes serveurs, en France — HTTPS partout, sauvegardes régulières et documentées, surveillance continue, mises à jour appliquées
+- **Externe** : pour un site commercial à gros trafic, j'accompagne la mise en ligne chez un hébergeur adapté, **en France ou en Europe**. Les accès sont créés **à votre nom** : je ne détiens vos identifiants que le temps de la prestation, puis tout vous est restitué documenté. Vos données ne quittent jamais l'UE
+
+Dans les deux cas, vous savez où sont vos données, qui y accède et comment elles sont protégées.
 
 ## Réparation et entretien
 
 Un site qui plante, un formulaire qui n'envoie plus, une mise à jour qui a mal tourné, un PC lent : **diagnostic clair, réparation, et un compte-rendu** de ce qui a été fait — sans jargon.
 
-L'entretien de vos postes et logiciels se prend en **forfait standard ou premium** (voir la page [Tarifs](tarifs)). Le premier diagnostic est oral, honnête et gratuit : si ça ne vaut pas la peine de réparer, je vous le dis.
+L'entretien matériel, c'est le geste d'atelier : dépoussiérage complet, remplacement de la pâte thermique, ajout de RAM ou passage à un SSD qui redonne une seconde jeunesse à un poste sain. Dans la plupart des cas, la panne se règle pour bien moins que le prix d'une machine neuve.
+
+L'entretien de vos sites et logiciels — mises à jour, sauvegardes, surveillance, et les modifications de contenu que vous m'envoyez par mail ou WhatsApp — se prend en **forfait standard ou premium** (voir la page [Tarifs](tarifs)). Le premier diagnostic est oral, honnête et gratuit : si ça ne vaut pas la peine de réparer, je vous le dis.
 
 ## Comment on travaille
 
