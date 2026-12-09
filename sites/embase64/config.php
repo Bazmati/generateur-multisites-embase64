@@ -15,7 +15,7 @@ return [
     'email'        => 'contact@embase64.fr',
     'host_name'    => 'Embase64 — auto-hébergé',
     'footer_note'  => 'Embase64 — sites statiques et applications Symfony, auto-hébergés en Bretagne.',
-    'favicon'      => 'logo-embase64.jpg',
+    'favicon'      => 'logo_embase64_ivoire.png',
     'cta' => ['label' => 'Devis gratuit', 'href' => 'mailto:contact@embase64.fr'],
 
     // Palette Atelier (version claire : ivoire dominant, anthracite en texte)
