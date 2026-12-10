@@ -22,7 +22,7 @@ return [
     'theme'        => [
         'accent'      => '#D9730D', // cuivre : bordures, titres, décorations
         'accent_dark' => '#B45F0A', // cuivre foncé : survols et grands textes
-        'ink'         => '#16181D', // anthracite : texte (15.75:1 sur ivoire)
+        'ink'         => '#343638', // anthracite : texte (15.75:1 sur ivoire)
         'bg'          => '#F5F1E8', // ivoire : fond
         'muted'       => '#565248', // gris chaud : textes secondaires
     ],
@@ -35,6 +35,7 @@ return [
         ['label' => 'Accueil',      'slug' => ''],
         ['label' => 'À propos',   'slug' => 'about'],
         ['label' => 'Services',     'slug' => 'services'],
+        ['label' => 'Expertise',     'slug' => 'referencement'],
         ['label' => 'Tarifs',       'slug' => 'tarifs'],
         ['label' => 'Réalisations', 'slug' => 'categorie/realisations'],
         
