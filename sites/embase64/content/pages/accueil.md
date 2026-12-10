@@ -8,6 +8,7 @@ description: Sites, applications et serveurs : la même personne conçoit, livre
 - **Sites vitrines sur mesure** : rapides, propres, sans dépendance à une plateforme
 - **Applications métier** : réservations, adhérents, chantiers, stock, facturation
 - **Hébergement et maintenance** : vos données sur mes serveurs, en Bretagne
+- **Visibilité locale** : fiche Google Business Profile incluse, bases SEO saines dès la mise en ligne
 
 Un seul interlocuteur, de la première maquette à la sauvegarde nocturne.
 

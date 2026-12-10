@@ -47,4 +47,4 @@ GéoMonkey, plateforme associative complète en production sur geomonkey.fr : es
 
 ---
 
-*Embase64, micro-entreprise (entrepreneur individuel) créée en décembre 2026. [Parlons de votre projet](contact/).*
+Découvrez les [services](services/), la façon dont votre site est [trouvé sur Google](referencement/), consultez les [tarifs](tarifs/) ou [contactez-moi](contact/) directement.
