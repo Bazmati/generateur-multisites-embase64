@@ -60,6 +60,7 @@ La sécurité n'y est pas une option : authentification solide, protection CSRF,
 | Industrie | Suivi production, stocks, qualité | sur devis |
 
 L'entrée de gamme restauration mérite une explication : c'est un module de commande simple, pensé pour les traiteurs et restaurants qui n'ont ni le budget e-commerce ni l'envie de verser une commission à une plateforme de livraison. Vos clients commandent chez vous, vous encaissez directement, personne ne prend sa part au passage.
+Et chaque vitrine part avec sa fiche Google Business Profile configurée : photos, horaires, zone d'intervention, catégorie — le socle de votre visibilité locale est posé le jour de la mise en ligne (voir la page [Référencement](referencement)).
 
 ## Hébergement
 
@@ -78,7 +79,7 @@ Les limites sont assumées et affichées : mes serveurs conviennent aux vitrines
 | Forfait | Ce qu'il inclut | Prix |
 |---|---|---|
 | Standard | Hébergement vitrine, mises à jour, sauvegardes, surveillance, dépannage sous 48 h | 55 € HT/mois |
-| Premium | Standard + modifications de contenu (textes, photos), priorité sous 24 h | 95 € HT/mois |
+| Premium | Standard + modifications de contenu (textes, photos), suivi de la fiche Google, priorité sous 24 h | 95 € HT/mois |
 
 L'administration de votre site fait partie des forfaits : publications, retouches, photos que vous m'envoyez par mail ou WhatsApp, je m'occupe de tout. Vous n'avez rien à installer, rien à apprendre, aucun mot de passe à gérer : c'est la formule « je livre et j'exploite », la promesse qui fonde Embase64. La maintenance n'est pas un abonnement décoratif : c'est ce qui garantit que votre site reste rapide, sûr et à jour, mois après mois.
 
