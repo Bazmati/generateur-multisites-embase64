@@ -38,7 +38,7 @@ Vous validez avant de payer : la maquette et l'arborescence sont approuvées ens
 
 ![EMPLACEMENT IMAGE 3 : développeur au travail devant du code (recherche stock libre : développeur code, double écran, poste de travail developer)](assets/services-developpement.png "float-right")
 
-**Vitrines.** Deux chemins, deux usages. Ma vitrine sur mesure (builder maison, 100 % statique) pour la vitesse et la sobriété : pages à la main, rien à pirater, aucun traceur. Ou WordPress si vous voulez écrire vous-même : thème adapté, plugins triés au strict nécessaire, formation incluse. Vous avez déjà un site ? La reprise et la migration vers une stack propre préservent votre référencement.
+**Vitrines.** Deux chemins, deux usages. Ma vitrine sur mesure (builder maison, 100 % statique) pour la vitesse et la sobriété : pages à la main, rien à pirater, aucun traceur. Ou WordPress si vous voulez écrire vous-même : thème adapté, plugins triés au strict nécessaire, formation incluse. Vous avez déjà un site ? La reprise et la migration vers une stack propre préservent votre référencement — et la page [Référencement](referencement) détaille comment votre site est trouvé sur Google.
 
 **E-commerce.** Trois technologies selon votre cas : WooCommerce quand vous êtes déjà sous WordPress, PrestaShop pour une boutique qui devient sérieuse, ou le sur-mesure Symfony quand votre besoin ne rentre dans aucun cadre (abonnements, configurateurs, règles métier). Le paiement passe par un prestataire certifié — Stripe ou l'établissement de votre choix en Europe — sans commission de plateforme, et les données bancaires de vos clients ne transitent jamais par mon infrastructure.
 
