@@ -9,7 +9,7 @@ Ce site ne dépose **aucun cookie**, n'embarque **aucun traceur** (publicité, s
 
 ## Vos échanges avec Embase64 {.dark}
 
-Les échanges commerciaux se font par courriel. Si vous écrivez, les seules données traitées sont celles que vous choisissez d'envoyer (nom, coordonnées, description de votre besoin). Elles servent exclusivement à vous répondre et à établir le devis ; elles ne sont **jamais vendues, louées ou transmises à des tiers**, et sont conservées [DURÉE À DÉFINIR — ex. 3 ans après le dernier contact, puis supprimées].
+Les échanges commerciaux se font par courriel. Si vous écrivez, les seules données traitées sont celles que vous choisissez d'envoyer (nom, coordonnées, description de votre besoin). Elles servent exclusivement à vous répondre et à établir le devis ; elles ne sont **jamais vendues, louées ou transmises à des tiers**, et sont conservées **3 ans après le dernier contact**, puis supprimées..
 
 ## Les données de vos projets {.dark}
 

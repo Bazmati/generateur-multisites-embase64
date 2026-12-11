@@ -5,7 +5,7 @@ description: Conception, développement, hébergement en France, sécurité appl
 
 ## Quatre métiers, une seule entreprise
 
-![EMPLACEMENT IMAGE 1 : un serveur ou une baie de serveurs (recherche stock libre : serveur datacenter, rack serveur, câbles réseau)](assets/about-serveurs.jpg "float-right")
+![Baie de serveurs avec câblage réseau : infrastructure auto-hébergée en Bretagne](assets/about-serveurs.jpg "float-right")
 
 Embase64 vous accompagne sur **toute la vie de votre projet numérique** : le concevoir, le développer, l'héberger, puis le réparer et l'entretenir. Une seule entreprise, du premier croquis à la sauvegarde nocturne.
 
@@ -16,7 +16,7 @@ Embase64 vous accompagne sur **toute la vie de votre projet numérique** : le co
 
 ## Conception
 
-![EMPLACEMENT IMAGE 2 : maquettes, croquis et arborescence de site sur papier ou écran (recherche stock libre : wireframe site web, maquette UX papier, brainstorming projet)](assets/services-conception.png "float-left")
+![Maquettes et croquis d'arborescence de site posés sur un bureau](assets/services-conception.png "float-left")
 
 **C'est la phase la plus importante du projet, et celle où l'on n'écrit pas encore de code.** Un projet qui échoue échoue presque toujours ici : la mauvaise fonctionnalité construite, la bonne oubliée, le budget parti en fumée. Alors on prend le temps.
 
@@ -36,7 +36,7 @@ Vous validez avant de payer : la maquette et l'arborescence sont approuvées ens
 
 ## Développement
 
-![EMPLACEMENT IMAGE 3 : développeur au travail devant du code (recherche stock libre : développeur code, double écran, poste de travail developer)](assets/services-developpement.png "float-right")
+![Développeur au travail devant du code affiché sur deux écrans](assets/services-developpement.png "float-right")
 
 **Vitrines.** Deux chemins, deux usages. Ma vitrine sur mesure (builder maison, 100 % statique) pour la vitesse et la sobriété : pages à la main, rien à pirater, aucun traceur. Ou WordPress si vous voulez écrire vous-même : thème adapté, plugins triés au strict nécessaire, formation incluse. Vous avez déjà un site ? La reprise et la migration vers une stack propre préservent votre référencement — et la page [Référencement](referencement) détaille comment votre site est trouvé sur Google.
 

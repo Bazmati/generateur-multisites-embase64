@@ -11,7 +11,7 @@ Voici la mienne : **je ne vends pas de miracle, je pose des bases saines** — e
 
 ## Ce qui est déjà bon, dès la livraison
 
-![EMPLACEMENT IMAGE 1 : ordinateur affichant des résultats de recherche Google (recherche stock libre : recherche google résultats, analytics sur écran)](assets/referencement-google.png "float-right")
+![Écran affichant des résultats de recherche Google : visibilité locale](assets/referencement-google.png "float-right")
 
 Chaque site Embase64 part avec des bases que beaucoup de sites « SEO » n'ont pas :
 

@@ -5,7 +5,7 @@ description: Embase64, entreprise de développement web créée en décembre 202
 
 ## Embase64, le socle de vos projets numériques
 
-![EMPLACEMENT IMAGE 1 : un serveur ou une baie de serveurs (recherche stock libre : serveur datacenter, rack serveur, câbles réseau)](assets/about-serveurs.jpg "float-right")
+![Baie de serveurs : le cœur de l'hébergement Embase64, en France](assets/about-serveurs.jpg "float-right")
 
 **Embase64** conçoit, développe, héberge et entretient vos outils numériques : votre site, votre application, votre hébergement. Une seule entreprise, du premier croquis à la sauvegarde nocturne.
 
@@ -13,7 +13,7 @@ Embase64 développe vos projets numériques : **sites vitrines, sites commerce e
 
 ## Une seule main, du code au serveur
 
-![EMPLACEMENT IMAGE 2 : une personne travaillant sur du code sur deux écrans (recherche stock libre : développeur code, double écran, poste de travail developer)](assets/about-developpement.jpg "float-left")
+![Développeur écrivant du code sur un poste à double écran](assets/about-developpement.jpg "float-left")
 
 La plupart des sites sont livrés par une agence, hébergés on ne sait où, puis dépannés par une troisième personne qui n'a pas écrit le code. Ici, les trois métiers sont dans les mêmes mains :
 
@@ -25,7 +25,7 @@ Vous accédez à vos projets web, applicatifs et d'hébergement par un seul poin
 
 ## Règle n° 1 : la sécurité et la loi {.dark}
 
-![EMPLACEMENT IMAGE 3 : cadenas, écran de connexion ou bouclier (recherche stock libre : cybersécurité cadenas, sécurité informatique bouclier)](assets/about-securite.jpg "float-right")
+![Cadenas et écran de verrouillage : la sécurité appliquée dès la conception](assets/about-securite.jpg "float-right")
 
 La sécurité et le respect de la loi ne sont pas des options de devis, ce sont le point de départ :
 
@@ -41,7 +41,7 @@ Je développe des projets ambitieux, Symfony ou CMS, quelle que soit leur taille
 
 ## La preuve par l'exemple
 
-![EMPLACEMENT IMAGE 4 : smartphone ou ordinateur affichant un site web (recherche stock libre : site web responsive, mobile navigation web)](assets/about-preuve.jpg "float-left")
+![Site web affiché sur un smartphone et un ordinateur : responsive design](assets/about-preuve.jpg "float-left")
 
 GéoMonkey, plateforme associative complète en production sur geomonkey.fr : espaces membres, événements, médias, paiement en ligne, plus de 400 tests automatisés. Une association y tourne au quotidien ; votre projet aura la même exigence.
 

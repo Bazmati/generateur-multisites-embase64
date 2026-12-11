@@ -10,7 +10,7 @@ Le site embase64.fr est édité par **Basile Malin**, exploitant individuel (mic
 - Éditeur : Basile Malin — SIRET : 133 743 591 00017 — APE : 6201Z (programmation informatique)
 - Nom commercial : Embase64 — début d'activité : 14/12/2026
 - Établissement : Balazé (35)
-- Contact : basilemalin@gmx.fr
+- Contact : contact@embase64.fr
 
 Conformément à l'article 6 de la LCEN, l'éditeur, personne physique, choisit de ne pas publier son adresse personnelle.
 
