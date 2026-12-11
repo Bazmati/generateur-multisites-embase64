@@ -13,11 +13,11 @@ Tout devis est **gratuit, détaillé poste par poste, et valable 30 jours**. La 
 
 ## 3. Prix et paiement
 
-Les prix sont exprimés **en euros hors taxes**. La TVA n'est pas applicable, art. 293 B du CGI ([À VALIDER avec l'actualisation du texte — franchise TVA micro-entreprise]). Sauf mention contraire au devis : paiement à la livraison pour les prestations forfaitaires, mensuellement à terme échu pour les forfaits récurrents. Pénalité de retard : [À VALIDER — taux, ex. 3 fois le taux d'intérêt légal].
+Les prix sont exprimés **en euros hors taxes**. La TVA n'est pas applicable, conformément à l'article 293 B du CGI (franchise en base des micro-entreprises). Sauf mention contraire au devis : paiement à la livraison pour les prestations forfaitaires, mensuellement à terme échu pour les forfaits récurrents. En cas de retard de paiement, pénalité égale à **trois fois le taux d'intérêt légal**, exigible après une mise en demeure écrite restée sans effet pendant 30 jours, assortie d'une indemnité forfaitaire de recouvrement de 40 € (art. L. 441-10 et D. 441-5 du code de commerce).
 
 ## 4. Délais et livraison
 
-Les délais indiqués au devis courent à réception de la commande ferme **et** des éléments nécessaires (textes, visuels, accès, validations). Tout retard de plus de [À VALIDER — ex. 10 jours ouvrés] dans la fourniture de ces éléments, ou toute demande de modification non prévue, décale d'autant le délai. La livraison est effective à la mise en ligne ou à la remise des accès convenus. Une période d'acceptation de [À VALIDER — ex. 10 jours] permet de signaler les anomalies ; au-delà, la prestation est réputée conforme.
+Les délais indiqués au devis courent à réception de la commande ferme **et** des éléments nécessaires (textes, visuels, accès, validations). Tout retard de plus de **10 jours ouvrés** dans la fourniture de ces éléments, ou toute demande de modification non prévue, décale d'autant le délai. La livraison est effective à la mise en ligne ou à la remise des accès convenus. Une période d'acceptation de **10 jours ouvrés** permet de signaler les anomalies ; au-delà, la prestation est réputée conforme.
 
 ## 5. Fournitures du client
 
@@ -25,7 +25,7 @@ Le client garantit détenir les droits sur les contenus qu'il fournit (textes, i
 
 ## 6. Propriété intellectuelle {.dark}
 
-**Cédée à la livraison, payée avec la prestation.** Le code spécifique développé pour le client (pages, gabarits, modules) lui est cédé à hauteur de son apport personnel, pour ses besoins d'exploitation, dès paiement intégral de la prestation. Les briques génériques d'Embase64 (générateur, bibliothèques, procédures) restent la propriété d'Embase64, le client bénéficiant d'un droit d'usage. Les logiciels tiers (WordPress, PrestaShop, Symfony, bibliothèques libres) restent soumis à leurs licences d'origine. [À VALIDER : formulation exacte de la cession — cession des droits patrimoniaux d'exploitation vs simple licence, selon confort de Basile]
+**Cédée à la livraison, payée avec la prestation.** Le code spécifique développé pour le client (pages, gabarits, modules) fait l'objet, à la livraison et sous réserve du paiement intégral de la prestation, d'une **cession de l'ensemble des droits patrimoniaux** le concernant (reproduction, adaptation, mise à disposition au public), pour les besoins d'exploitation de l'activité du client, pour la durée légale des droits et tous pays. Les briques génériques d'Embase64 (générateur, bibliothèques, procédures) restent la propriété d'Embase64, le client bénéficiant d'un droit d'usage non exclusif et incessible. Les logiciels tiers (WordPress, PrestaShop, Symfony, bibliothèques libres) restent soumis à leurs licences d'origine.
 
 ## 7. Réversibilité
 
@@ -45,7 +45,7 @@ Les forfaits de maintenance (Standard, Premium) couvrent les prestations décrit
 
 ## 11. Responsabilité
 
-Embase64 est tenu à une obligation de moyens. Sa responsabilité ne peut être engagée que pour un dommage directement imputable à une faute prouvée, dans la limite des sommes versées au titre de la prestation concernée [À VALIDER — plafond]. Embase64 n'est pas responsable des dommages résultant d'une négligence du client (mots de passe partagés, contenus fournis, hébergeur tiers, modifications du client hors maintenance).
+Embase64 est tenu à une obligation de moyens. Sa responsabilité ne peut être engagée que pour un dommage directement imputable à une faute prouvée, **dans la limite des sommes versées au titre de la prestation concernée**. Embase64 n'est pas responsable des dommages résultant d'une négligence du client (mots de passe partagés, contenus fournis, hébergeur tiers, modifications du client hors maintenance).
 
 ## 12. Résiliation
 
@@ -53,4 +53,4 @@ En cas de manquement grave non réparé sous 30 jours après mise en demeure éc
 
 ## 13. Droit applicable et litiges
 
-Droit français. Tout litige fait d'abord l'objet d'une recherche de solution amiable. [À VALIDER : juridiction compétente — tribunal du lieu du défendeur par défaut ; Basile peut viser le tribunal de son ressort, Vitré/Rennes]
+Droit français. Tout litige fait d'abord l'objet d'une recherche de solution amiable. À défaut d'accord dans les 60 jours, le litige est porté devant les tribunaux français compétents selon les règles de droit commun.

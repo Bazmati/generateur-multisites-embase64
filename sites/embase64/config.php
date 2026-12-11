@@ -8,7 +8,7 @@
  */
 return [
     'site_name'    => 'Embase64 — la base de votre numérique',
-    'site_url'     => 'https://embase64.fr',
+    'site_url'     => 'https://www.embase64.fr',
     'author'       => 'Basile Malin',
     'description'  => 'Embase64 : création de sites et applications web sur mesure, hébergement et maintenance sur serveurs propres en Bretagne. Vitré, Fougères, Rennes.',
     'tagline'      => 'La base de votre numérique : sites, applications et serveurs, livrés et exploités par la même personne.',
@@ -17,6 +17,8 @@ return [
     'footer_note'  => 'Embase64 — sites statiques et applications Symfony, auto-hébergés en Bretagne.',
     'favicon'      => 'logo_embase64_ivoire.png',
     'cta' => ['label' => 'Devis gratuit', 'href' => 'mailto:contact@embase64.fr'],
+    'legal_line'   => 'Basile Malin — SIRET 133 743 591 00017 — Balazé (35)',
+    'category_pages' => ['realisations' => 'realisations'],
 
     // Palette Atelier (version claire : ivoire dominant, anthracite en texte)
     'theme'        => [
@@ -37,7 +39,7 @@ return [
         ['label' => 'Services',     'slug' => 'services'],
         ['label' => 'Expertise',     'slug' => 'referencement'],
         ['label' => 'Tarifs',       'slug' => 'tarifs'],
-        ['label' => 'Réalisations', 'slug' => 'categorie/realisations'],
+        ['label' => 'Réalisations', 'slug' => 'realisations'],
         
     ],
 

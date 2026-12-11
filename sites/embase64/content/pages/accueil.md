@@ -14,7 +14,7 @@ Un seul interlocuteur, de la première maquette à la sauvegarde nocturne.
 
 ## Pourquoi c'est différent
 
-![EMPLACEMENT IMAGE 1 : atelier ou bureau de développeur, deux écrans de code (recherche stock libre : développeur code, double écran, atelier numérique)](assets/accueil-atelier.png "float-right")
+![Atelier de développement : deux écrans de code côte à côte sur un poste de travail](assets/accueil-atelier.png "float-right")
 
 Un projet numérique, c'est souvent une chaîne coupée en trois : l'agence qui livre le site, l'hébergeur qu'on ne connaît pas, le dépanneur qui n'a pas écrit le code. À chaque maillon, une question sans réponse, un ping-pong entre prestataires, une panne qui traîne parce que personne n'a la vue d'ensemble.
 
