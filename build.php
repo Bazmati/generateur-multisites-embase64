@@ -573,14 +573,14 @@ CSS;
 function phone_html(array $CONFIG): string
 {
     if (empty($CONFIG['phone']) || empty($CONFIG['phone_tel'])) {
-        return ''; // site sans téléphone (ex. blog) : rien à afficher
+        return '';
     }
+    // Un seul passage : chaque caractère (espace compris) devient une entité décimale.
+    // L'espace ressort naturellement en &#32;, illisible pour un scanner, parfait pour le navigateur.
     $enc = fn(string $s) => implode('', array_map(
         fn($c) => '&#' . ord($c) . ';', preg_split('//u', $s, -1, PREG_SPLIT_NO_EMPTY) ?: []));
-    $display = str_replace(' ', '&#160;', $CONFIG['phone']);
     return '<a class="phone" href="tel:' . $enc($CONFIG['phone_tel']) . '">'
-     . $enc($display) . '</a>'; // et laisse « lun.–ven. 9 h–18 h » dans contact.md,
-                                // pas dans le footer : une seule source pour les horaires
+         . $enc($CONFIG['phone']) . '</a>';
 }
 
 // Menu de navigation : rendu du tableau 'menu' de config.php.
@@ -748,7 +748,6 @@ $css_links    $crumb_script
             </nav>
             <div class="foot-col">
                 <h3>Parlons-en</h3>
-                <p class="foot-mail"><a href="mailto:{$config['email']}">{$config['email']}</a><br>Réponse sous 24 h ouvrées</p>
                 <p class="foot-mail"><a href="mailto:{$config['email']}">{$config['email']}</a><br>{$phone} — lun.–ven. 9 h–18 h<br>Réponse sous 24 h ouvrées</p>
                 $cta
             </div>
