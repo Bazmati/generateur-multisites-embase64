@@ -73,6 +73,18 @@ L'entretien de vos sites et logiciels — mises à jour, sauvegardes, surveillan
 
 ## Comment on travaille
 
+Quatre étapes, des délais annoncés à l'avance, et rien qui avance sans votre validation.
+
+**1. L'échange — gratuit.** Un appel ou une visite, une demi-heure suffit : votre activité, vos clients, ce qui vous fait perdre du temps aujourd'hui. Vous repartez avec un document simple qui décrit votre projet et un devis détaillé, valable 30 jours — que vous signiez ou non.
+
+*Premier rendez-vous sous quelques jours.*
+
+**2. La maquette — 2 à 5 jours.** Vous voyez votre site avant qu'il existe : maquette, arborescence, contenu priorisé ensemble. Rien ne s'écrit tant que la maquette n'est pas validée. Les ajustements à ce stade ne coûtent rien.
+
+**3. Le développement — 3 à 10 jours selon le périmètre.** Une vitrine se joue en quelques jours ; une boutique ou une application métier se chiffre au devis, avec le même engagement d'étapes intermédiaires visibles. Vous suivez l'avancement, vous testez la version de travail au fur et à mesure, et des tests automatisés rejouent tout le comportement avant chaque livraison.
+
+**4. La mise en ligne — 1 à 2 jours.** Hébergement sur mes serveurs en France (ou chez l'hébergeur adapté), HTTPS, sauvegardes configurées et documentées, fiche Google et bases SEO posées. Je vous forme à la suite : vous savez qui appeler, et c'est la même personne qui a écrit le code.
+
 Chaque prestation est livrée avec **sa documentation** : ce qui a été fait, comment ça marche, comment le faire évoluer. La sécurité et le RGPD ne sont pas des options de devis, ils font partie du point de départ.
 
 Envie d'en parler ? Consultez les [tarifs](/tarifs/) ou [contactez-moi](/contact/) directement.
