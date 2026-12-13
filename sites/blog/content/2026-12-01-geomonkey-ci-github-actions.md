@@ -1,3 +1,5 @@
+
+
 ---
 title: "Géomonkey — CI GitHub Actions : le récit des 40 erreurs Twig et du piège .gitignore"
 date: 2026-12-01

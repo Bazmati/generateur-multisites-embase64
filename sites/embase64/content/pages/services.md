@@ -75,7 +75,7 @@ L'entretien de vos sites et logiciels — mises à jour, sauvegardes, surveillan
 
 Chaque prestation est livrée avec **sa documentation** : ce qui a été fait, comment ça marche, comment le faire évoluer. La sécurité et le RGPD ne sont pas des options de devis, ils font partie du point de départ.
 
-Envie d'en parler ? Consultez les [tarifs](tarifs) ou [contactez-moi](contact) directement.
+Envie d'en parler ? Consultez les [tarifs](/tarifs/) ou [contactez-moi](/contact/) directement.
 
 ---
 
