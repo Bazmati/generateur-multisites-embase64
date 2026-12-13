@@ -8,3 +8,6 @@ sites/*/dist/
 .DS_Store
 Thumbs.db
 *.swp
+
+#icons
+assets/icons
