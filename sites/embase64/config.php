@@ -7,7 +7,7 @@
  * anthracite pour garder 4.5:1 minimum.
  */
 return [
-    'site_name'    => 'Embase64 — la base de votre numérique',
+    'site_name'    => 'Embase64',
     'site_url'     => 'https://www.embase64.fr',
     'author'       => 'Basile Malin',
     'description'  => 'Embase64 : création de sites et applications web sur mesure, hébergement et maintenance sur serveurs propres en Bretagne. Vitré, Fougères, Rennes.',
@@ -16,6 +16,7 @@ return [
     'phone'        => '06 88 67 69 46',
     'phone_tel'    => '+33688676946', 
     'host_name'    => 'Embase64 — auto-hébergé',
+    'home_title' => 'Création de sites internet à Vitré et Rennes | Embase64',
     'footer_note'  => 'Embase64 — sites statiques et applications Symfony, auto-hébergés en Bretagne.',
     'favicon'      => 'logo_embase64_ivoire.png',
     'cta' => ['label' => 'Devis gratuit', 'href' => 'mailto:contact@embase64.fr'],

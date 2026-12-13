@@ -1,6 +1,6 @@
 ---
 title: Tarifs
-description: "Tarifs transparents Embase64 : vitrines (builder ou WordPress), e-commerce, applications métier, hébergement, maintenance, dépannage et entretien informatique."
+description: Tarifs transparents Embase64 : vitrine sur mesure dès 600 € HT, WordPress dès 490 €, apps métier sur devis, maintenance dès 55 €/mois. Devis gratuit valable 30 jours, sans engagement.
 ---
 
 ## Tarifs transparents

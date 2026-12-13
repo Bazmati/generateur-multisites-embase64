@@ -1264,7 +1264,9 @@ function build_site(string $name, string $siteDir): int
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         file_put_contents("$out/index.html", layout(
-            $CONFIG['site_name'],
+            // SEO : title d'accueil dédié, configurable, sans toucher à la
+            // marque (site_name sert au footer, au RSS, aux mentions légales).
+            $CONFIG['home_title'] ?? $CONFIG['site_name'],
             $CONFIG['description'],
             $hero . $body . '<script type="application/ld+json">' . $jsonld_org . '</script>',
             $CONFIG,
