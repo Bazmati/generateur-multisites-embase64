@@ -5,6 +5,8 @@ description: Contacter Embase64 pour un devis gratuit, un dépannage ou une ques
 
 ## Contact
 
+![Eléments de prise de contact mail, téléphone, courier](assets/contact-mail.png "float-right")
+
 **Par courriel :** contact@embase64.fr — réponse sous 24 h ouvrées.
 
 **Pour un devis, préparez si possible :**

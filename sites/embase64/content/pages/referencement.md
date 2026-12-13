@@ -42,4 +42,4 @@ Pas de pages-ville dupliquées à la chaîne, pas d'achats de liens, pas de faus
 
 ---
 
-*Embase64, micro-entreprise (entrepreneur individuel) créée en décembre 2026. [Parlons de votre projet](contact/).*
+*Embase64, micro-entreprise (entrepreneur individuel) créée en décembre 2026. [Parlons de votre projet](/contact/).*
