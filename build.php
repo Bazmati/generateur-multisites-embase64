@@ -559,7 +559,7 @@ function site_css(array $theme = []): string
             /* Footer : une seule colonne, barre légale empilée */
             .foot-grid { grid-template-columns:1fr; gap:1.5rem; }
             .foot-bar { flex-direction:column; gap:.2rem; }
-            .wrap { padding:0rem; }
+            .wrap { padding:0 1rem; }
             article img.float-left, article img.float-right { float:none; width:100%; margin:1.2rem 0; }
         }
 CSS;
