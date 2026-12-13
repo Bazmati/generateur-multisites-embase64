@@ -1,6 +1,6 @@
 ---
-title: Embase64 — la base de votre numérique
-description: Sites, applications et serveurs : la même personne conçoit, livre et fait tourner votre numérique, sur des serveurs hébergés en Bretagne.
+title: Embase64 — la base de vos projets numériques
+description: Sites, applications et serveurs : la même personne conçoit, livre et fait tourner vos projet numérique, sur des serveurs hébergés en Bretagne.
 ---
 
 ## Ce qu'on fait {.dark}

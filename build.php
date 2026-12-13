@@ -391,7 +391,7 @@ function site_css(array $theme = []): string
         .hero-band .hero-ctas { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin:0; }
         /* CTA secondaire : contour ivoire sur fond anthracite */
         .cta-ghost { background:transparent; color:var(--bg); border-color:var(--bg); }
-        .cta-ghost:hover { background:var(--bg); color:var(--ink); border-color:var(--bg); }
+        .cta-ghost:hover { background:var(--bg); color:var(--accent); border-color:var(--bg); }
         /* Le 100vw du hero peut dépasser d'un cheveu (barre de défilement) */
         body { overflow-x:hidden; }
         /* Boutons : flèche « aller plus loin » */
@@ -444,6 +444,7 @@ function site_css(array $theme = []): string
         .foot-col a { display:block; color:var(--bg); text-decoration:none; padding:.2rem 0;
                       font-weight:700; font-size:1.1rem; }
         .foot-col a:hover { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
+        .cta a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
         .foot-mail { margin:0 0 .8rem; line-height:1.5; }
         .foot-mail a { color:var(--ink); font-weight:600; text-decoration:none; }
         .foot-mail a:hover { text-decoration:underline; text-underline-offset:3px; }
@@ -558,7 +559,7 @@ function site_css(array $theme = []): string
             /* Footer : une seule colonne, barre légale empilée */
             .foot-grid { grid-template-columns:1fr; gap:1.5rem; }
             .foot-bar { flex-direction:column; gap:.2rem; }
-            .wrap { padding:1.5rem; }
+            .wrap { padding:0rem; }
             article img.float-left, article img.float-right { float:none; width:100%; margin:1.2rem 0; }
         }
 CSS;
@@ -1443,3 +1444,8 @@ foreach ($candidates as $site) {
     $failures += build_site($site, "$sitesDir/$site") === 0 ? 0 : 1;
 }
 exit($failures === 0 ? 0 : 1);
+
+// Fichiers de vérification racine (Search Console etc.) : copie directe
+foreach (glob("$siteDir/google*.html") ?: [] as $f) {
+    copy($f, "$out/" . basename($f));
+}
