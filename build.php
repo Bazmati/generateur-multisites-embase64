@@ -567,6 +567,46 @@ CSS;
     return $root . $css;
 }
 
+// -------- Icônes SVG (sprite généré, jeton %%ICON:nom%%) --------
+// Dossier maître : <repo>/assets/icons/<nom>.svg (une icône par fichier).
+// Chaque site peut surcharger une icône : sites/<nom>/assets/icons/<nom>.svg.
+define('ICONS_DIR', __DIR__ . '/assets/icons');
+
+// Fabrique le sprite pour une liste d'icônes : ne contient QUE celles
+// réellement utilisées par le site. Retourne '' si aucune.
+function build_icon_sprite(array $names, string $siteIconsDir): string
+{
+    $symbols = '';
+    foreach (array_unique($names) as $name) {
+        $file = (is_file("$siteIconsDir/$name.svg") ? $siteIconsDir : ICONS_DIR) . "/$name.svg";
+        if (!is_file($file)) {
+            fwrite(STDERR, "AVERTISSEMENT : icône inconnue « $name » (pas de $name.svg au maître).\n");
+            continue;
+        }
+        $inner = trim((string) file_get_contents($file));
+        // Le <svg> du maître ne sert que de coquille : on n'embarque que le contenu.
+        $inner = preg_replace('#^<svg[^>]*>|</svg>$#', '', $inner) ?? $inner;
+        $symbols .= "\n  <symbol id=\"icon-$name\" viewBox=\"0 0 24 24\" fill=\"none\" "
+                  . "stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" "
+                  . "stroke-linejoin=\"round\">$inner</symbol>";
+    }
+    return $symbols === '' ? '' : "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"display:none\">$symbols\n</svg>\n";
+}
+
+// Jeton %%ICON:nom%% -> <svg><use>, avec le préfixe de profondeur de la page
+// (même logique que %%ASSET:). L'icône est décorative : aria-hidden.
+function icon_html(string $name, string $prefix): string
+{
+    return '<svg class="icon icon-' . htmlspecialchars($name) . '" aria-hidden="true" focusable="false">'
+         . '<use href="' . $prefix . 'assets/icons.svg#icon-' . htmlspecialchars($name) . '"></use></svg>';
+}
+
+function rewrite_icon_tokens(string $html, string $prefix): string
+{
+    return preg_replace_callback('/%%ICON:([a-z0-9-]+)%%/',
+        fn(array $m) => icon_html($m[1], $prefix), $html) ?? $html;
+}
+
 // Lien téléphone anti-robots : le numéro est encodé en entités HTML
 // décimales (&#48; = 0…). Le navigateur le décode et compose l'appel
 // en mobile ; un scanner de HTML brut ne voit que des entités.
@@ -842,6 +882,20 @@ function rewrite_asset_urls(string $html, array $map): string
     }
     return $html;
 }
+
+    // Icônes : collecte des %%ICON:nom%% réellement utilisés par ce site,
+    // puis génération du sprite minimal vers dist/assets/icons.svg.
+    $iconNames = [];
+    foreach ($pages as $p)
+        if (preg_match_all('/%%ICON:([a-z0-9-]+)%%/', $p['body_html'], $m))
+            $iconNames = array_merge($iconNames, $m[1]);
+    foreach ($articles as $a)
+        if (preg_match_all('/%%ICON:([a-z0-9-]+)%%/', $a['body_html'], $m))
+            $iconNames = array_merge($iconNames, $m[1]);
+    $sprite = build_icon_sprite($iconNames, $siteDir . '/assets/icons');
+    if ($sprite !== '') {
+        file_put_contents("$out/assets/icons.svg", $sprite);
+    }
 
 // Fil d'Ariane : HTML visible + données structurées BreadcrumbList.
 // $items : [['label' =>, 'rel' => chemin relatif, 'abs' => URL absolue]]
