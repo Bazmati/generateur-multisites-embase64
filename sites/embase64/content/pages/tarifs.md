@@ -97,6 +97,18 @@ Un ordinateur qui rame, un site piraté, une machine qui surchauffe : avant de r
 
 L'audit gratuit, c'est ma carte de visite : je regarde votre site existant, je vous dis ce qui va et ce qui ne va pas, sans engagement de votre côté et sans jargon de mon côté. Vous repartez avec des faits, vous décidez ensuite en connaissance de cause.
 
+## Packs site + identité
+
+Un site se présente aussi sur un carton et dans un mail. Les packs combinent la création et la mise en forme professionnelle de vos supports — une seule commande, une cohérence parfaite, et une économie immédiate.
+
+| Prestation | Contenu | Prix |
+|---|---|---|
+| Carte de visite | Maquette recto/verso (fichier prêt à imprimer, format 85 × 55 mm) | 90 € HT |
+| Signature email | Signature HTML compatible Gmail/Outlook, à vos couleurs | 30 € HT |
+| **Pack Coup d'envoi** | Vitrine sur mesure (600 €) + carte de visite + signature email | **690 € HT** au lieu de 720 € — 30 € d'économie |
+
+Le pack reprend votre identité existante ; si le logo n'existe pas encore, on en parle au devis. Les fichiers sources vous sont livrés : imprimeur et messagerie restent à votre main, comme tout le reste.
+
 ## Chaque devis est gratuit
 
 Les tarifs définitifs dépendent du périmètre : je détaille chaque poste, je justifie chaque ligne, et le devis reste valable 30 jours. Aucun engagement tant que rien n'est signé, aucun frais caché après. Un devis Embase64, c'est une liste de lignes que vous pouvez montrer à n'importe qui : chaque euro se rattache à une tâche précise.

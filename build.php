@@ -567,6 +567,18 @@ CSS;
     return $root . $css;
 }
 
+// Lien téléphone anti-robots : le numéro est encodé en entités HTML
+// décimales (&#48; = 0…). Le navigateur le décode et compose l'appel
+// en mobile ; un scanner de HTML brut ne voit que des entités.
+function phone_html(array $CONFIG): string
+{
+    $enc = fn(string $s) => implode('', array_map(
+        fn($c) => '&#' . ord($c) . ';', preg_split('//u', $s, -1, PREG_SPLIT_NO_EMPTY) ?: []));
+    $display = str_replace(' ', '&#160;', $CONFIG['phone']); // espace insécable
+    return '<a class="phone" href="tel:' . $enc($CONFIG['phone_tel']) . '">'
+         . $enc($display) . '</a>';
+}
+
 // Menu de navigation : rendu du tableau 'menu' de config.php.
 // Entrée interne :  ['label' => 'Services', 'slug' => 'services']
 // Entrée externe :  ['label' => 'GitHub', 'href' => 'https://…', 'external' => true]
@@ -590,6 +602,7 @@ function layout(string $title, string $description, string $body, array $config,
 {
     $url = $config['site_url'];
     $og_image ??= "$url/assets/avatar.jpg";
+    $phone = phone_html($config);
 
     // Fil d'Ariane : inséré en haut de la colonne principale
     if ($breadcrumbs) {
@@ -732,6 +745,7 @@ $css_links    $crumb_script
             <div class="foot-col">
                 <h3>Parlons-en</h3>
                 <p class="foot-mail"><a href="mailto:{$config['email']}">{$config['email']}</a><br>Réponse sous 24 h ouvrées</p>
+                <p class="foot-mail"><a href="mailto:{$config['email']}">{$config['email']}</a><br>{$phone} — lun.–ven. 9 h–18 h<br>Réponse sous 24 h ouvrées</p>
                 $cta
             </div>
         </div>
@@ -1204,7 +1218,8 @@ function build_site(string $name, string $siteDir): int
             . ($p['image']
                 ? '<img class="hero" src="' . $depth . 'assets/' . htmlspecialchars($p['image']) . '" alt="' . htmlspecialchars($p['image_alt']) . '">'
                 : '')
-            . str_replace('%%ASSET:', $depth . 'assets/', $p['body_html'])
+            . str_replace('%%PHONE%%', phone_html($CONFIG),
+                str_replace('%%ASSET:', $depth . 'assets/', $p['body_html']))
             . '</article>';
 
         $bc = [['label' => 'Accueil', 'rel' => $depth, 'abs' => $CONFIG['site_url'] . '/'],
