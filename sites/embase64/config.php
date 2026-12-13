@@ -13,6 +13,8 @@ return [
     'description'  => 'Embase64 : création de sites et applications web sur mesure, hébergement et maintenance sur serveurs propres en Bretagne. Vitré, Fougères, Rennes.',
     'tagline'      => 'La base de votre numérique : sites, applications et serveurs, livrés et exploités par la même personne.',
     'email'        => 'contact@embase64.fr',
+    'phone'        => '06 88 67 69 46',
+    'phone_tel'    => '+33688676946', 
     'host_name'    => 'Embase64 — auto-hébergé',
     'footer_note'  => 'Embase64 — sites statiques et applications Symfony, auto-hébergés en Bretagne.',
     'favicon'      => 'logo_embase64_ivoire.png',
@@ -40,6 +42,7 @@ return [
         ['label' => 'Expertise',     'slug' => 'referencement'],
         ['label' => 'Tarifs',       'slug' => 'tarifs'],
         ['label' => 'Réalisations', 'slug' => 'realisations'],
+        ['label' => 'FAQ',         'slug' => 'faq'],
         
     ],
 
@@ -52,7 +55,7 @@ return [
 
     'hero' => [
         'title_html' => 'La base de votre <span>numérique</span>',
-        'subtitle'   => 'Sites, applications et serveurs : la même personne conçoit, livre et fait tourner votre numérique, en Bretagne.',
+        'subtitle'   => 'La même personne conçoit, livre et fait tourner votre site. Vitrine dès 490 € HT · données hébergées en Bretagne · devis gratuit en 24 h ouvrées.',
         'cta2'       => ['label' => 'Découvrir les services', 'href' => 'services/'],
     ],
 ];

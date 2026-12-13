@@ -12,6 +12,15 @@ description: Sites, applications et serveurs : la même personne conçoit, livre
 
 Un seul interlocuteur, de la première maquette à la sauvegarde nocturne.
 
+## Un site pensé pour votre métier
+
+- **Artisans** — plombiers, électriciens, menuisiers, maçons : être trouvé par les clients de votre secteur, montrer vos réalisations, décrocher des chantiers sans commission de plateforme.
+- **Commerces et boutiques** — coiffeurs, fleuristes, garages : horaires d'ouverture et itinéraire sur Google, prise de rendez-vous, vitrine de votre savoir-faire.
+- **Restaurants et traiteurs** : carte et menus à jour, commande en ligne sans plateforme intermédiaire, vos clients restent vos clients.
+- **Associations, clubs et mairies** : adhésions et dons en ligne, espaces membres, événements — une plateforme réelle en production sert de référence, et l'accessibilité est respectée dès la conception.
+
+Quatre métiers différents, une même exigence : un outil qui travaille pour vous, pas l'inverse. [En savoir plus sur les services](/services/).
+
 ## Pourquoi c'est différent
 
 ![Atelier de développement : deux écrans de code côte à côte sur un poste de travail](assets/accueil-atelier.png "float-right")
@@ -34,4 +43,5 @@ Le RGPD n'est pas une option de devis : c'est le point de départ.
 
 GéoMonkey, plateforme associative complète en production sur geomonkey.fr : espaces membres, événements, médias, paiement en ligne, plus de 400 tests automatisés. Une association y tourne au quotidien ; votre projet aura la même exigence.
 
+Une question sur les délais, les prix ou les révisions ? La [FAQ](/faq/) y répond sans détour.
 Découvrez les [services](services/), consultez les [tarifs](tarifs/) ou [contactez-moi](contact/) directement.
