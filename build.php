@@ -335,6 +335,15 @@ function site_css(array $theme = []): string
         .hero-intro { font-size:1.05rem; line-height:1.8; margin:0 0 2rem; padding:1.2rem 1.5rem;
                       border-left:3px solid var(--accent); background:color-mix(in srgb, var(--accent) 7%, var(--bg)); border-radius:0 8px 8px 0; }
         article h2 { margin-top:2rem; }
+        /* ===== Icônes SVG (sprite généré, jeton %%ICON:nom%%) : la couleur
+        est calculée AU BUILD (contraste WCAG maximal de la palette du thème)
+        et posée en style inline sur chaque <svg> selon le fond de section
+        (clair ou .dark). Le <symbol> ne porte PAS stroke=currentColor :
+        sinon il écraserait le style inline. */
+        .icon { width:1em; height:1em; vertical-align:-0.125em; margin-right:.3rem;
+                fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+        a .icon { text-decoration:none; }
+        .phone { white-space:nowrap; }
         /* ===== Design system « premium pass » ===== */
         /* Police : system-ui conservée (zéro téléchargement, vitesse max,
         identité propre) — décision Embase64 du 7/12/2026. */
@@ -586,25 +595,86 @@ function build_icon_sprite(array $names, string $siteIconsDir): string
         $inner = trim((string) file_get_contents($file));
         // Le <svg> du maître ne sert que de coquille : on n'embarque que le contenu.
         $inner = preg_replace('#^<svg[^>]*>|</svg>$#', '', $inner) ?? $inner;
-        $symbols .= "\n  <symbol id=\"icon-$name\" viewBox=\"0 0 24 24\" fill=\"none\" "
-                  . "stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" "
-                  . "stroke-linejoin=\"round\">$inner</symbol>";
+        // NB : aucun attribut de couleur ici — la couleur de trait est
+        // calculée au build (contraste du thème) et posée en style inline
+        // sur le <svg> : un attribut stroke l'emporterait sur l'héritage.
+        $symbols .= "\n  <symbol id=\"icon-$name\" viewBox=\"0 0 24 24\">$inner</symbol>";
     }
     return $symbols === '' ? '' : "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"display:none\">$symbols\n</svg>\n";
 }
 
-// Jeton %%ICON:nom%% -> <svg><use>, avec le préfixe de profondeur de la page
-// (même logique que %%ASSET:). L'icône est décorative : aria-hidden.
-function icon_html(string $name, string $prefix): string
+// ---------- Contraste WCAG : choisir la couleur d'icône au build ----------
+// Le builder connaît le fond réel de chaque contexte (section claire =
+// --bg, section sombre .dark = --ink) et la palette du site (config theme).
+// Pour chaque fond, on choisit la couleur de palette au contraste
+// maximal avec ce fond : jamais d'icône noire sur fond noir.
+function icon_luminance(string $hex): float
 {
-    return '<svg class="icon icon-' . htmlspecialchars($name) . '" aria-hidden="true" focusable="false">'
+    $hex = ltrim(trim($hex), '#');
+    if (strlen($hex) === 3) $hex = implode('', array_map(fn($c) => $c . $c, str_split($hex)));
+    if (strlen($hex) < 6) return 0.0;
+    $rgb = [hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2))];
+    $lin = array_map(
+        function (float $v): float {
+            $c = $v / 255.0;
+            return $c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
+        },
+        $rgb
+    );
+    return 0.2126 * $lin[0] + 0.7152 * $lin[1] + 0.0722 * $lin[2];
+}
+
+function icon_contrast(string $a, string $b): float
+{
+    $la = icon_luminance($a);
+    $lb = icon_luminance($b);
+    [$hi, $lo] = $la >= $lb ? [$la, $lb] : [$lb, $la];
+    return ($hi + 0.05) / ($lo + 0.05);
+}
+
+// Parmi les couleurs du thème (+ garde-fous noir/blanc si la palette est
+// trop pauvre), renvoie celle qui contraste le plus avec $bg.
+function icon_pick_color(string $bg, array $theme): string
+{
+    $candidates = array_values(array_filter(array_unique([
+        $theme['ink'] ?? '', $theme['bg'] ?? '',
+        $theme['accent'] ?? '', $theme['accent_dark'] ?? '',
+        '#000000', '#ffffff',
+    ]), fn($c) => $c !== '' && strcasecmp($c, $bg) !== 0));
+    usort($candidates, fn(string $x, string $y) => icon_contrast($y, $bg) <=> icon_contrast($x, $bg));
+    return $candidates[0] ?? '#000000';
+}
+
+// Jeton %%ICON:nom%% -> <svg><use>, avec le préfixe de profondeur de la page
+// (même logique que %%ASSET:) et la couleur de trait calculée selon le fond
+// de la section courante (claire ou .dark). L'icône est décorative :
+// aria-hidden — l'information reste portée par le texte.
+function icon_html(string $name, string $prefix, string $stroke): string
+{
+    return '<svg class="icon icon-' . htmlspecialchars($name) . '"'
+         . ' style="stroke:' . htmlspecialchars($stroke) . '"'
+         . ' aria-hidden="true" focusable="false">'
          . '<use href="' . $prefix . 'assets/icons.svg#icon-' . htmlspecialchars($name) . '"></use></svg>';
 }
 
-function rewrite_icon_tokens(string $html, string $prefix): string
+// Remplace tous les %%ICON:nom%% en suivant le contexte : chaque ouverture
+// de <section class="sec ..."> met à jour le fond courant (sombre si la
+// classe contient "dark"). Les sections ne s'emboîtent pas (une par <h2>),
+// le suivi séquentiel est exact.
+function rewrite_icon_tokens(string $html, string $prefix, string $onLight, string $onDark): string
 {
-    return preg_replace_callback('/%%ICON:([a-z0-9-]+)%%/',
-        fn(array $m) => icon_html($m[1], $prefix), $html) ?? $html;
+    $dark = false;
+    return preg_replace_callback(
+        '/(<section class="sec[^"]*">)|(%%ICON:([a-z0-9-]+)%%)/',
+        function (array $m) use ($prefix, $onLight, $onDark, &$dark): string {
+            if ($m[1] !== '') {
+                $dark = str_contains($m[1], 'dark');
+                return $m[1];
+            }
+            return icon_html($m[3], $prefix, $dark ? $onDark : $onLight);
+        },
+        $html
+    ) ?? $html;
 }
 
 // Lien téléphone anti-robots : le numéro est encodé en entités HTML
@@ -883,20 +953,6 @@ function rewrite_asset_urls(string $html, array $map): string
     return $html;
 }
 
-    // Icônes : collecte des %%ICON:nom%% réellement utilisés par ce site,
-    // puis génération du sprite minimal vers dist/assets/icons.svg.
-    $iconNames = [];
-    foreach ($pages as $p)
-        if (preg_match_all('/%%ICON:([a-z0-9-]+)%%/', $p['body_html'], $m))
-            $iconNames = array_merge($iconNames, $m[1]);
-    foreach ($articles as $a)
-        if (preg_match_all('/%%ICON:([a-z0-9-]+)%%/', $a['body_html'], $m))
-            $iconNames = array_merge($iconNames, $m[1]);
-    $sprite = build_icon_sprite($iconNames, $siteDir . '/assets/icons');
-    if ($sprite !== '') {
-        file_put_contents("$out/assets/icons.svg", $sprite);
-    }
-
 // Fil d'Ariane : HTML visible + données structurées BreadcrumbList.
 // $items : [['label' =>, 'rel' => chemin relatif, 'abs' => URL absolue]]
 // Le dernier élément (page courante) est un texte simple, pas un lien.
@@ -1019,6 +1075,35 @@ function build_site(string $name, string $siteDir): int
     }
     unset($p);
 
+    /* ---- Icônes : collecte des %%ICON:nom%% réellement utilisés par ce
+       site, puis génération du sprite minimal vers dist/assets/icons.svg.
+       Un site sans jeton (ex. le blog) ne génère rien et ne consomme rien. */
+    $iconNames = [];
+    foreach ($pages as $p) {
+        if (preg_match_all('/%%ICON:([a-z0-9-]+)%%/', $p['body_html'], $m)) {
+            $iconNames = array_merge($iconNames, $m[1]);
+        }
+    }
+    foreach ($articles as $a) {
+        if (preg_match_all('/%%ICON:([a-z0-9-]+)%%/', $a['body_html'], $m)) {
+            $iconNames = array_merge($iconNames, $m[1]);
+        }
+    }
+    $sprite = build_icon_sprite($iconNames, $siteDir . '/assets/icons');
+    if ($sprite !== '') {
+        file_put_contents("$out/assets/icons.svg", $sprite);
+    }
+
+    /* ---- Couleur des icônes : calculée AU BUILD à partir de la palette.
+       Fond des sections claires = --bg, fond des sections .dark = --ink.
+       Pour chaque fond, la couleur de palette au contraste WCAG maximal
+       est choisie (sur Embase64 : anthracite sur ivoire, ivoire sur
+       anthracite, ≈ 15.7:1 chacun). Un thème futur ne demande aucune
+       règle CSS : le build calcule, le navigateur affiche. */
+    $theme = $CONFIG['theme'] ?? [];
+    $iconOnLight = icon_pick_color($theme['bg'] ?? '#fcfcfa', $theme);
+    $iconOnDark  = icon_pick_color($theme['ink'] ?? '#1c1e21', $theme);
+
     /* ---- Page d'index issue d'une page « accueil » (vitrine) ---- */
     $homePage = null;
     foreach ($pages as $i => $p) {
@@ -1104,7 +1189,9 @@ function build_site(string $name, string $siteDir): int
             . ($homePage['image']
                 ? '<img class="hero" src="assets/' . htmlspecialchars($homePage['image']) . '" alt="' . htmlspecialchars($homePage['image_alt']) . '">'
                 : '')
-            . str_replace('%%ASSET:', 'assets/', $homePage['body_html'])
+            . rewrite_icon_tokens(
+                str_replace('%%ASSET:', 'assets/', $homePage['body_html']),
+                '', $iconOnLight, $iconOnDark)
             . '</article>';
 
         // Bande héro pleine largeur (optionnelle, config 'hero') :
@@ -1232,7 +1319,9 @@ function build_site(string $name, string $siteDir): int
             . ($a['image']
                 ? '<img class="hero" src="../../assets/' . htmlspecialchars($a['image']) . '" alt="' . htmlspecialchars($a['image_alt']) . '">'
                 : '')
-            . str_replace('%%ASSET:', '../../assets/', $a['body_html'])
+            . rewrite_icon_tokens(
+                str_replace('%%ASSET:', '../../assets/', $a['body_html']),
+                '../../', $iconOnLight, $iconOnDark)
             . '<p>' . $cat . ' ' . $tags . '</p>'
             . '<p><a href="../../">&larr; Tous les articles</a></p>'
             . '</article>'
@@ -1275,8 +1364,10 @@ function build_site(string $name, string $siteDir): int
             . ($p['image']
                 ? '<img class="hero" src="' . $depth . 'assets/' . htmlspecialchars($p['image']) . '" alt="' . htmlspecialchars($p['image_alt']) . '">'
                 : '')
-            . str_replace('%%PHONE%%', phone_html($CONFIG),
-                str_replace('%%ASSET:', $depth . 'assets/', $p['body_html']))
+            . rewrite_icon_tokens(
+                str_replace('%%PHONE%%', phone_html($CONFIG),
+                    str_replace('%%ASSET:', $depth . 'assets/', $p['body_html'])),
+                $depth, $iconOnLight, $iconOnDark)
             . '</article>';
 
         $bc = [['label' => 'Accueil', 'rel' => $depth, 'abs' => $CONFIG['site_url'] . '/'],
@@ -1433,6 +1524,11 @@ HTML;
     ), $CONFIG['site_url'] . '/mentions-legales/'));
     } // fin if (!$hasMlPage) : pas d'écrasement de la page .md du site
 
+    /* ---- Fichiers de vérification racine (Search Console etc.) : copie directe ---- */
+    foreach (glob("$siteDir/google*.html") ?: [] as $f) {
+        copy($f, "$out/" . basename($f));
+    }
+
     /* ---- sitemap.xml ---- */
     $totalPages = 0; // pages de pagination du blog uniquement
     $paginationPages = [];
@@ -1516,8 +1612,3 @@ foreach ($candidates as $site) {
     $failures += build_site($site, "$sitesDir/$site") === 0 ? 0 : 1;
 }
 exit($failures === 0 ? 0 : 1);
-
-// Fichiers de vérification racine (Search Console etc.) : copie directe
-foreach (glob("$siteDir/google*.html") ?: [] as $f) {
-    copy($f, "$out/" . basename($f));
-}
