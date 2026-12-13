@@ -651,10 +651,21 @@ function icon_pick_color(string $bg, array $theme): string
 // aria-hidden — l'information reste portée par le texte.
 function icon_html(string $name, string $prefix, string $stroke): string
 {
+    // Version du sprite (cache-busting) : le navigateur recharge le sprite
+    // dès que son contenu change, malgré le cache 30 j des assets.
+    $v = $GLOBALS['ICON_SPRITE_V'] ?? '';
+    // Les attributs de présentation sont volontairement sur le <svg> :
+    // même si style.css est en cache (ancienne version sans la règle
+    // .icon), l'icône garde sa taille (1em) et sa couleur — un SVG sans
+    // fill:none se remplit de NOIR et sans width/height devient énorme.
     return '<svg class="icon icon-' . htmlspecialchars($name) . '"'
-         . ' style="stroke:' . htmlspecialchars($stroke) . '"'
+         . ' width="1em" height="1em" viewBox="0 0 24 24" fill="none"'
+         . ' stroke="' . htmlspecialchars($stroke) . '" stroke-width="2"'
+         . ' stroke-linecap="round" stroke-linejoin="round"'
          . ' aria-hidden="true" focusable="false">'
-         . '<use href="' . $prefix . 'assets/icons.svg#icon-' . htmlspecialchars($name) . '"></use></svg>';
+         . '<use href="' . $prefix . 'assets/icons.svg'
+         . ($v !== '' ? '?v=' . $v : '')
+         . '#icon-' . htmlspecialchars($name) . '"></use></svg>';
 }
 
 // Remplace tous les %%ICON:nom%% en suivant le contexte : chaque ouverture
@@ -777,8 +788,9 @@ function layout(string $title, string $description, string $body, array $config,
     // build_site) : liés APRÈS le cœur -> peuvent surcharger la cascade.
     $css_links = '';
     foreach (($config['css_files'] ?? []) as $cssFile) {
+        $v = $config['css_files_v'][$cssFile] ?? '';
         $css_links .= '    <link rel="stylesheet" href="' . $root . 'assets/css/'
-                    . htmlspecialchars($cssFile) . "\">\n";
+                    . htmlspecialchars($cssFile) . ($v !== '' ? "?v=$v" : '') . "\">\n";
     }
 
     return <<<HTML
@@ -798,7 +810,7 @@ function layout(string $title, string $description, string $body, array $config,
     <meta name="twitter:card" content="summary">
     <link rel="alternate" type="application/rss+xml" href="{$root}feed.xml" title="{$config['site_name']}">
     <link rel="icon" href="{$root}assets/{$config['favicon']}" type="image/webp">
-    <link rel="stylesheet" href="{$root}assets/style.css">
+    <link rel="stylesheet" href="{$root}assets/style.css?v={$config['style_v']}">
 $css_links    $crumb_script
 </head>
 <body>
@@ -1016,6 +1028,11 @@ function build_site(string $name, string $siteDir): int
     // style.css thémé par site
     if (!is_dir("$out/assets")) @mkdir("$out/assets", 0775, true);
     file_put_contents("$out/assets/style.css", site_css($CONFIG['theme'] ?? []));
+    // Cache-busting : les assets sont cachés 30 j côté nginx, donc l'URL
+    // du CSS porte l'empreinte de son contenu. Un seul octet qui change ->
+    // nouvelle URL -> le navigateur (même un iPhone avec son vieux cache)
+    // recharge la feuille. Indispensable tant qu'on déploie par rsync.
+    $CONFIG['style_v'] = substr(md5_file("$out/assets/style.css"), 0, 8);
 
     // CSS de décoration par site : tout sites/<nom>/assets/css/*.css est
     // copié vers dist/assets/css/ et lié APRÈS le cœur dans le <head>.
@@ -1024,12 +1041,14 @@ function build_site(string $name, string $siteDir): int
     // surcharger. Découpage futur : un themes/ partagé le jour où deux
     // clients réclament le même look.
     $CONFIG['css_files'] = [];
+    $CONFIG['css_files_v'] = [];
     if (is_dir("$siteDir/assets/css")) {
         if (!is_dir("$out/assets/css")) @mkdir("$out/assets/css", 0775, true);
         foreach (glob("$siteDir/assets/css/*.css") ?: [] as $cssFile) {
             $cssName = basename($cssFile);
             copy($cssFile, "$out/assets/css/$cssName");
             $CONFIG['css_files'][] = $cssName;
+            $CONFIG['css_files_v'][$cssName] = substr(md5_file($cssFile), 0, 8);
         }
     }
 
@@ -1092,6 +1111,8 @@ function build_site(string $name, string $siteDir): int
     $sprite = build_icon_sprite($iconNames, $siteDir . '/assets/icons');
     if ($sprite !== '') {
         file_put_contents("$out/assets/icons.svg", $sprite);
+        // Cache-busting du sprite (les assets sont cachés 30 j côté nginx).
+        $GLOBALS['ICON_SPRITE_V'] = substr(md5($sprite), 0, 8);
     }
 
     /* ---- Couleur des icônes : calculée AU BUILD à partir de la palette.
