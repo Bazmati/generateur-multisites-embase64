@@ -5,7 +5,7 @@
  */
 return [
     'site_name'    => 'Basile Malin — Développeur',
-    'site_url'     => 'https://basile-malin.fr',
+    'site_url' => 'https://www.basile-malin.fr',
     'author'       => 'Basile Malin',
     'description'  => 'Blog de Basile Malin : développement web, reconversion depuis l\'industrie, PHP, Symfony, systèmes.',
     'tagline'      => "Après douze ans de terrain industriel, j'ai repris les études pour devenir développeur. Ici, je raconte ce que je code, ce que j'administre et ce que je dépanne — souvent les trois à la fois. Je recherche un poste de développeur PHP/Symfony en Mayenne ou Ille-et-Vilaine.",
