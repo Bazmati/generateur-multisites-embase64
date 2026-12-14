@@ -22,6 +22,14 @@ return [
     'cta' => ['label' => 'Devis gratuit', 'href' => 'mailto:contact@embase64.fr'],
     'legal_line'   => 'Basile Malin — SIRET 133 743 591 00017 — Balazé (35)',
     'category_pages' => ['realisations' => 'realisations'],
+    'schema_type' => 'ProfessionalService',
+    'telephone'    => '+33688676946',
+    'founded'      => '2026-12',
+    'price_range'  => '€€',
+    'address'      => ['@type' => 'PostalAddress', 'addressLocality' => 'Vitré',
+                    'postalCode' => '35500', 'addressCountry' => 'FR'],
+    'area_served'  => ['Vitré', 'Fougères', 'Rennes', 'Laval', 'Bretagne'],
+    'same_as'      => ['https://github.com/Bazmati'],   // profils externes seulement
 
     // Palette Atelier (version claire : ivoire dominant, anthracite en texte)
     'theme'        => [
