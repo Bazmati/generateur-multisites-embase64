@@ -8,7 +8,10 @@ return [
     'site_url' => 'https://www.basile-malin.fr',
     'author'       => 'Basile Malin',
     'description'  => 'Blog de Basile Malin : développement web, reconversion depuis l\'industrie, PHP, Symfony, systèmes.',
-    'tagline'      => "Après douze ans de terrain industriel, j'ai repris les études pour devenir développeur. Ici, je raconte ce que je code, ce que j'administre et ce que je dépanne — souvent les trois à la fois. Je recherche un poste de développeur PHP/Symfony en Mayenne ou Ille-et-Vilaine.",
+    // Tagline : la phrase « Je recherche un poste... » est retirée du hero
+    // (signal candidat -> vit dans le CV et les plateformes de recrutement,
+    // pas en vitrine du blog que visitent aussi les prospects Embase64).
+    'tagline'      => "Après douze ans de terrain industriel, j'ai repris les études pour devenir développeur. Ici, je raconte ce que je code, ce que j'administre et ce que je dépanne — souvent les trois à la fois.",
     'email'        => 'basilemalin@gmx.fr',
     'host_name'    => 'Basile Malin — auto-hébergé',
     'footer_note'  => 'Basile Malin — généré statiquement en PHP, auto-hébergé.',
@@ -28,9 +31,12 @@ return [
     'brand_html'   => 'Basile <span>Malin</span>',
     'brand_alt'    => 'Logo — Basile Malin',
 
-    // Menu : pages internes (slug) ou liens externes (href + external)
+    // Menu : pages internes (slug) ou liens externes (href + external).
+    // « Embase64 » : lien retour vers l'activité (présent dans la nav ET
+    // dans la colonne nav du footer, reprise du même menu par le builder).
     'menu' => [
         ['label' => 'Blog',        'slug' => ''],
+        ['label' => 'Embase64',   'href' => 'https://www.embase64.fr/', 'external' => true],
         ['label' => 'CV',          'href' => 'https://bazmati.github.io/basile-malin-cv-2026/', 'external' => true],
         ['label' => 'GitHub',      'href' => 'https://github.com/bazmati', 'external' => true],
         ['label' => 'RSS',         'href' => 'feed.xml'],
@@ -47,6 +53,6 @@ return [
         'url'      => 'https://basile-malin.fr',
         'email'    => 'mailto:basilemalin@gmx.fr',
         'jobTitle' => 'Développeur d\'applications',
-        'sameAs'   => ['https://github.com/bazmati', 'https://bazmati.github.io/basile-malin-cv-2026/'],
+        'sameAs'   => ['https://github.com/bazmati', 'https://bazmati.github.io/basile-malin-cv-2026/', 'https://www.embase64.fr/'],
     ],
 ];
