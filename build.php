@@ -269,7 +269,7 @@ function inline(string $s): string
 // Feuille de style unique, écrite dans dist/assets/style.css et liée
 // par toutes les pages (mise en cache navigateur + a11y : contrastes
 // WCAG AA, focus clavier visible). $theme : palette par site.
-function site_css(array $theme = []): string
+function site_css(array $theme = [], string $siteDir = ''): string
 {
     $t = array_merge([
         'accent'      => '#1e40af',
@@ -282,296 +282,32 @@ function site_css(array $theme = []): string
     $root = ':root { --accent:' . $t['accent'] . '; --accent-dark:' . $t['accent_dark']
           . '; --ink:' . $t['ink'] . '; --bg:' . $t['bg'] . '; --muted:' . $t['muted'] . "; }\n";
 
-    $css = <<<CSS
-        * { box-sizing:border-box; }
-        html { scroll-behavior:smooth; }
-        body { font:17px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); margin:0;
-               /* Sticky footer : le contenu occupe au moins l'écran, le footer reste en bas */
-               min-height:100vh; display:flex; flex-direction:column; }
-        .wrap { flex:1; width:100%; margin:0 auto; padding:0rem 2rem; }
-        /* Header sticky : la nav reste toujours accessible, mobile inclus */
-        header { position:sticky; top:0; z-index:10; background:var(--bg);
-                 border-bottom:2px solid var(--accent); box-shadow: 5px 5px 10px var(--accent); }
-        header h1 a { color:var(--ink); text-decoration:none; display:inline-flex; align-items:center; gap:.4rem; }
-        header h1 a span { color:var(--accent); }
-        .logo { border-radius:6px; flex:0 0 auto; }
-        /* Nav : plus lisible que le fil d'Ariane (plus grande, plus grasse) */
-        nav a { color:var(--muted); text-decoration:none; margin-right:1rem; font-size:1.05rem; font-weight:600; }
-        nav a:hover { color:var(--accent); }
-        /* Header 3 zones dans .header-inner : marque | nav centrée | CTA.
-        Le <header> lui-même est sorti de div.wrap (comme le footer) :
-        bande sticky PLEINE LARGEUR — plus de couture ivoire visible
-        de part et d'autre quand on fait défiler le hero. */
-        .header-inner { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:1rem; }
-        /* Marque : logo CARRÉ 60×60 + brand_html alignés sur le MÊME axe
-        vertical (flex + align-items:center) — plus de vertical-align au
-        pixel près. line-height:1 : la hauteur de la ligne suit le logo
-        (60px), pas la typo. Pour changer la taille du logo, toucher les
-        attributs width/height du <img> SEULS : l'alignement suit seul. */
-        .header-inner h1 { margin:0; padding:3px; font-size:2.25rem; line-height:1; }
-        .brand { justify-self:start; }
-        .nav-center { justify-self:center; }
-        .nav-cta { justify-self:end; display:flex; align-items:center; }
-        /* Copie du CTA dans le burger : invisible sur desktop (l'original
-        reste dans .nav-cta), affichée en bas du menu sur mobile. */
-        .nav-cta-menu { display:none; }
-        /* CTA : fond encre / texte fond — AA sur les deux palettes et sur le
-        fond cuivre du footer (encre/ivoire ≈ 15.7:1). Bordure encre au repos
-        (invisible sur fond encre), bordure ivoire + léger soulèvement au
-        survol : la couleur reste décorative, la lisibilité ne dépend que du
-        duo encre/ivoire. */
-        .cta { display:inline-block; background:var(--ink); color:var(--bg); text-decoration:none;
-            padding:.55rem 1.25rem; border-radius:10px; font-weight:700; font-size:1rem;
-            border:2px solid var(--ink);
-            transition: border-color .25s ease, transform .25s ease; }
-        .cta:hover { border-color:var(--bg); transform:translateY(-2px); }
-        .cta:focus-visible { outline:2px solid var(--bg); outline-offset:2px; }
-        /* Survol des liens : transition douce vers la couleur d'accent */
-        /* Aération du contenu : desktop uniquement (sinon ça déborde sur mobile) */
-        @media (min-width:801px) { main { margin:0 13.5rem; } }
-        a { transition: color .25s ease, border-color .25s ease, background-color .25s ease; }
-        main a:not(.card):not(.tag):hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
-        /* Accroche de la page d'accueil */
-        .hero-intro { font-size:1.05rem; line-height:1.8; margin:0 0 2rem; padding:1.2rem 1.5rem;
-                      border-left:3px solid var(--accent); background:color-mix(in srgb, var(--accent) 7%, var(--bg)); border-radius:0 8px 8px 0; }
-        article h2 { margin-top:2rem; }
-        /* ===== Icônes SVG (sprite généré, jeton %%ICON:nom%%) : la couleur
-        est calculée AU BUILD (contraste WCAG maximal de la palette du thème)
-        et posée en style inline sur chaque <svg> selon le fond de section
-        (clair ou .dark). Le <symbol> ne porte PAS stroke=currentColor :
-        sinon il écraserait le style inline. */
-        .icon { width:1em; height:1em; vertical-align:-0.125em; margin-right:.3rem;
-                fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-        a .icon { text-decoration:none; }
-        .phone { white-space:nowrap; }
-        /* ===== Design system « premium pass » ===== */
-        /* Police : system-ui conservée (zéro téléchargement, vitesse max,
-        identité propre) — décision Embase64 du 7/12/2026. */
-        /* Échelle typographique fluide : le titre hero respire */
-        article h1 { font-size:clamp(2rem, 5vw, 3.2rem); line-height:1.15; letter-spacing:-.02em; margin:.5rem 0 1rem; }
-        article h2 { font-size:clamp(1.5rem, 3.2vw, 2.2rem); line-height:1.2; letter-spacing:-.015em; }
-        article h3 { font-size:clamp(1.15rem, 2vw, 1.35rem); }
-        /* Sections : respiration + variante sombre (.dark via "## Titre {.dark}")
-        Fond anthracite : texte ivoire (15.75:1 ✓), titres cuivre (5.42:1 ✓),
-        liens ivoire, textes secondaires ivoire fondue — jamais de gris clair
-        sur anthracite sans vérification AA. */
-        .sec { padding-bottom:.8rem; }
-        .sec.dark { background:var(--ink); color:var(--bg); border-radius:16px;
-                    padding:1.6rem 2rem 1.8rem; margin:2.2rem 0; }
-        .sec.dark > h2 { color:var(--accent); }
-        .sec.dark > h2:first-child { margin-top:0; }
-        .sec.dark a { color:var(--bg); }
-        .sec.dark a:hover { color:var(--accent); }
-        .sec.dark .meta, .sec.dark p { color:var(--bg); }
-        .sec.dark .meta { opacity:.75; }
-        .sec.dark strong { color:var(--bg); }
-        .sec.dark img.float-left, .sec.dark img.float-right { border-radius:12px; }
-        .sec.dark ul { color:var(--bg); }
-        /* ===== Bande héro pleine largeur (vitrine, config 'hero') =====
-        Pleine largeur malgré .wrap : le combo width:100vw + décalage
-        50%/50vw fait sortir le fond du conteneur centré (astuce full-bleed),
-        sans casser le header sticky. Contrastes : ivoire/anthracite 15.75:1,
-        cuivre/anthracite 5.42:1 (grands titres et mots-clés uniquement). */
-        .hero-band { width:100vw; margin:0 0 2.5rem; margin-left:calc(50% - 50vw);
-                     background:var(--ink); color:var(--bg); text-align:center;
-                     padding:3.5rem 2rem 3.2rem;
-                     /* Hero plein écran : hauteur = viewport moins le
-                     header (~2.5rem de compensation), titre/accroche/CTA
-                     centrés verticalement, chevron d'appel au scroll
-                     en bas de bande. */
-                     min-height:calc(100vh - 2.5rem);
-                     display:flex; flex-direction:column; justify-content:center;
-                     position:relative; }
-        /* Chevron animé : « descendez, il y a du contenu » — renvoie à
-        l'ancre #contenu posée juste sous le hero. */
-        .hero-scroll { position:absolute; bottom:1rem; left:50%;
-                       transform:translateX(-50%); color:var(--bg); text-decoration:none;
-                       font-size:5rem; line-height:1; opacity:.8;
-                       animation:hero-bounce 2s ease-in-out infinite; }
-        .hero-scroll:hover { opacity:1; }
-        @keyframes hero-bounce { 0%,100% { transform:translateX(-50%) translateY(0); }
-                                 50%     { transform:translateX(-50%) translateY(.4rem); } }
-        @media (prefers-reduced-motion:reduce) { .hero-scroll { animation:none; } }
-        .hero-band .hero-title { font-size:clamp(2.2rem, 5.5vw, 3.6rem); line-height:1.1;
-                                letter-spacing:-.02em; margin:0 0 .8rem; color:var(--bg); }
-        .hero-band .hero-title span { color:var(--accent); }
-        .hero-band .hero-sub { font-size:clamp(1.05rem, 2vw, 1.3rem); max-width:38rem;
-                               margin:0 auto 1.6rem; opacity:.85; }
-        .hero-band .hero-ctas { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin:0; }
-        /* CTA secondaire : contour ivoire sur fond anthracite */
-        .cta-ghost { background:transparent; color:var(--bg); border-color:var(--bg); }
-        .cta-ghost:hover { background:var(--bg); color:var(--accent); border-color:var(--bg); }
-        /* Le 100vw du hero peut dépasser d'un cheveu (barre de défilement) */
-        body { overflow-x:hidden; }
-        /* Boutons : flèche « aller plus loin » */
-        .cta::after { content:" →"; font-weight:700; }
-        /* Cartes : ombre douce, relève au survol */
-        .cards a.card { box-shadow:0 1px 3px color-mix(in srgb, var(--ink) 8%, transparent); }
-        .cards a.card:hover { box-shadow:0 6px 18px color-mix(in srgb, var(--ink) 12%, transparent); }
-        /* Séparateurs hr : trait discret, pas de bordure lourde */
-        article hr { border:0; border-top:1px solid color-mix(in srgb, var(--ink) 15%, var(--bg)); margin:2.2rem 0; }
-        .meta { color:var(--muted); font-size:.9rem; }
-        .tag { display:inline-block; background:color-mix(in srgb, var(--ink) 8%, var(--bg)); border-radius:6px; padding:0 .5rem; font-size:.8rem; }
-        a.tag { color:inherit; text-decoration:none; }
-        a.tag:hover { background:var(--accent); color:#fff; }
-        .tag.cat { background:color-mix(in srgb, var(--accent) 15%, var(--bg)); color:var(--accent-dark); }
-        a.tag.cat:hover { background:var(--accent); }
-        pre { background:color-mix(in srgb, var(--ink) 7%, var(--bg)); padding:1rem; border-radius:8px; overflow-x:auto; font-size:.9em; max-width:100%; -webkit-overflow-scrolling:touch; }
-        code { background:color-mix(in srgb, var(--ink) 7%, var(--bg)); padding:.1rem .3rem; border-radius:4px; overflow-wrap:anywhere; }
-        pre code { padding:0; }
-        blockquote { border-left:3px solid var(--accent); margin:1.2rem 0; padding:.2rem 0 .2rem 1rem; color:var(--muted); }
-        /* Tableaux : en-tête accentué (cuivre sur Embase64, bleu sur le blog) */
-        table { border-collapse:collapse; margin:1.2rem 0; width:100%; }
-        th, td { border:1px solid color-mix(in srgb, var(--ink) 20%, var(--bg)); padding:.4rem .6rem; text-align:left; }
-        th { background:color-mix(in srgb, var(--accent) 10%, var(--bg)); border-bottom:2px solid var(--accent); color:var(--accent-dark); }
-        /* Footer : bande pleine largeur couleur accent (cuivre sur Embase64,
-        bleu sur le blog) — 3 colonnes puis barre légale.
-        CONTRASTES WCAG AA : sur fond accent, tout le texte courant est en
-        --ink (anthracite/cuivre ≈ 5.4:1). L'ivoire sur cuivre (≈ 3.3:1) ne
-        convient qu'aux grands textes : jamais au texte courant, jamais aux
-        liens. Les liens anthracite passent au survol par soulignement (le
-        changement de couleur cuivre-sur-cuivre serait invisible).
-        clear:both conservé : une image flottante ne doit jamais faire
-        glisser le footer dans le trou. */
-        footer { margin-top:3rem; padding:2rem 0 0; font-size:.9rem; clear:both;
-                  background:var(--accent); color:var(--ink); }
-        .foot-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:2rem; padding-bottom:1.5rem; }
-        /* Marque du footer : logo CARRÉ 72×72 (plus gros que la nav, c'est
-        la signature) + brand_html alignés sur le même axe vertical, comme
-        dans la nav (flex + align-items:center). Le <span> « 64 » passe en
-        ivoire. 2.25rem bold = grand texte WCAG -> ivoire/cuivre ≈ 3.3:1
-        ≥ 3:1 ✓ */
-        .foot-logo { display:inline-flex; align-items:center; gap:.4rem;
-                     color:var(--ink); margin-bottom:.4rem; font-size:2.25rem; line-height:1; }
-        .foot-logo span { color:var(--bg); }
-        .foot-brand p { margin:.3rem 0; line-height:1.6; }
-        .foot-badges { font-size:.8rem; font-weight:600; }
-        .foot-col h3 { font-size:.8rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink); margin:0 0 .6rem; }
-        /* Liens des pages en ivoire : 1.1rem bold ≈ 18.7px = seuil WCAG du
-        grand texte gras (18.66px) -> ivoire/cuivre ≈ 3.3:1 ≥ 3:1 ✓ (AA grand
-        texte). Au survol : anthracite (≈ 5.4:1 ✓) + soulignement. */
-        .foot-col a { display:block; color:var(--bg); text-decoration:none; padding:.2rem 0;
-                      font-weight:700; font-size:1.1rem; }
-        .foot-col a:hover { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
-        .cta a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
-        .foot-mail { margin:0 0 .8rem; line-height:1.5; }
-        .foot-mail a { color:var(--ink); font-weight:600; text-decoration:none; }
-        .foot-mail a:hover { text-decoration:underline; text-underline-offset:3px; }
-        .foot-bar { display:flex; flex-wrap:wrap; gap:.4rem 1.5rem; justify-content:space-between;
-                    border-top:1px solid color-mix(in srgb, var(--ink) 25%, var(--accent));
-                    padding:.8rem 0 1.2rem; font-size:.8rem; color:var(--ink); }
-        /* Cartes « réalisations » : titre sur toute la largeur, puis texte
-        à gauche et image de couverture À DROITE (grille 62%/38%). Ce choix
-        remplace le titre superposé : une capture d'écran contient déjà du
-        texte, un titre par-dessus aurait fait « textes sur textes ». */
-        .cards { display:grid; grid-template-columns:repeat(2, 1fr); gap:1rem; }
-        .cards a.card { display:grid; grid-template-columns:1fr 38%; gap:0 1rem;
-                        align-items:stretch;
-                        color:inherit; text-decoration:none;
-                        border:1px solid color-mix(in srgb, var(--ink) 15%, var(--bg));
-                        border-radius:10px; padding:1rem; background:var(--bg);
-                        transition: border-color .25s ease, transform .25s ease; }
-        .cards a.card:hover { border-color:var(--accent); transform:translateY(-3px); }
-        .cards a.card.no-cover { grid-template-columns:1fr; }
-        .cards a.card > h2 { grid-column:1 / -1; margin:0 0 .3rem; font-size:1.15rem; line-height:1.35; }
-        .cards a.card .card-body { grid-column:1; min-width:0; }
-        .card .meta { font-size:.85rem; }
-        .cards a.card p { margin:.45rem 0 0; font-size:.92rem; color:var(--muted); }
-        .card img.cover { grid-column:2; grid-row:2; width:100%; height:100%;
-                        min-height:150px; object-fit:cover; border-radius:8px; margin:0; }
-        article img { max-width:100%; height:auto; border-radius:8px; display:block; margin:1.2rem auto; }
-        /* Positionnement libre des images : ![alt](assets/x.jpg "classe") */
-        article img.float-left  { float:left;  width:38%; margin:0 1.25rem .5rem 0; border-radius:8px; }
-        article img.float-right { float:right; width:38%; margin:0 0 .5rem 1.25rem; border-radius:8px; }
-        article img.full-width  { float:none; width:100%; margin:1.2rem 0; }
-        /* Clearfix : une image flottante plus haute que son texte ne doit
-        jamais faire glisser le footer dans le trou */
-        article::after { content:""; display:table; clear:both; }
-        /* Sections markdown (une par <h2>) : clearfix local -> une image
-        flottante ne déborde jamais sur la section suivante. margin-top
-        compensé pour garder le même rythme vertical qu'avant. */
-        article section::after { content:""; display:table; clear:both; }
-        article section > h2:first-child { margin-top:2rem; }
-        /* Réservation d'espace -> pas de saut de texte au chargement (CLS) */
-        .hero { width:100%; aspect-ratio:16/9; object-fit:cover; }
-        .layout { display:grid; grid-template-columns:1fr 280px; gap:2.5rem; align-items:start; }
-        /* Sans sidebar : le contenu occupe toute la largeur */
-        .layout-single { display:block; }
-        /* Responsive : sans min-width:0, une colonne de grille refuse de rétrécir sous la
-        largeur de son contenu (les longues lignes de code) -> toute la page déborde sur
-        mobile. Avec min-width:0, pre { overflow-x:auto } peut s'exprimer : le code
-        défile dans son bloc, jamais au-delà. */
-        .layout > * { min-width:0; }
-        .sidebar { border-left:1px solid color-mix(in srgb, var(--ink) 12%, var(--bg)); padding-left:1.5rem; font-size:.92rem; }
-        .sidebar h3 { font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:1.4rem 0 .5rem; }
-        .sidebar ul { list-style:none; padding:0; margin:0; }
-        .sidebar li { margin:.3rem 0; }
-        .sidebar a { color:inherit; text-decoration:none; }
-        .sidebar a:hover { color:var(--accent); }
-        .sidebar .tag { margin:0 .25rem .25rem 0; }
-        .filter-chip { display:inline-block; background:var(--accent); color:#fff; border-radius:6px; padding:.15rem .7rem; font-size:.85rem; text-decoration:none; }
-        .filter-chip:hover { background:var(--accent-dark); }
-        .crumbs { font-size:.85rem; color:var(--muted); margin:1.2rem 0 1.2rem 0; }
-        .crumbs a { color:inherit; text-decoration:none; }
-        .crumbs a:hover { color:var(--accent); }
-        .crumbs .sep { margin:0 .35rem; opacity:.5; }
-        .crumbs span:last-child { color:var(--ink); }
-        /* Accessibilité clavier : focus visible */
-        a:focus-visible, a.tag:focus-visible, .card:focus-visible, .burger:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
-        /* Burger mobile de la sidebar : <details> natif, replié sur mobile, déroulé sur desktop */
-        .sb-menu summary { cursor:pointer; font-size:.85rem; text-transform:uppercase; letter-spacing:.05em;
-                           color:var(--accent); font-weight:600; padding:.4rem 0; }
-        .sb-menu summary::marker { content:"▸ "; color:var(--accent); }
-        .sb-menu[open] summary::marker { content:"▾ "; }
-        /* Burger mobile de la nav : caché sur desktop, visible <= 800px.
-        Les icônes hamburger/croix basculent via aria-expanded. */
-        .burger { display:none; background:none; border:0; cursor:pointer; padding:.35rem .5rem; margin-left:.6rem; color:var(--ink); }
-        .burger svg { display:block; }
-        .burger .icon-close { display:none; }
-        .burger[aria-expanded="true"] .icon-open { display:none; }
-        .burger[aria-expanded="true"] .icon-close { display:block; }
-        @media (min-width:801px) { .sb-menu summary { display:none; } }
-        /* Pagination */
-        .pagination { display:flex; gap:1rem; align-items:center; justify-content:space-between; margin:2rem 0; font-size:.9rem; }
-        .pagination a { text-decoration:none; color:var(--accent); font-weight:600; }
-        .pagination a:hover { text-decoration:underline; }
-        .pagination .disabled { color:color-mix(in srgb, var(--ink) 30%, var(--bg)); }
-        @media (max-width:800px) {
-            .header-inner { grid-template-columns:1fr auto; row-gap:0; }
-            /* Mobile : la marque repart à une taille de menu (sinon le
-            « Embase64 » à 60px déborde de la rangée burger). */
-            .header-inner h1 { font-size:1.6rem; line-height:1.1; }
-            .burger { display:block; }
-            /* Panneau du burger : caché par défaut, colonne sous le header.
-            NB : un seul display ici (le display:none du bug précédent était
-            écrasé par le display:flex d'après — maintenant seul .open affiche). */
-            .nav-center { grid-column:1 / -1; grid-row:2; justify-self:stretch; display:none; flex-direction:column;
-                          padding:.4rem 0 .8rem; border-top:1px solid color-mix(in srgb, var(--ink) 15%, var(--bg)); }
-            .nav-center.open { display:flex; }
-            .nav-center a { margin-right:0; padding:.55rem 0; font-size:1.1rem;
-                            border-bottom:1px solid color-mix(in srgb, var(--ink) 8%, var(--bg)); }
-            .nav-center a:last-child { border-bottom:0; }
-            /* Mobile : le CTA vit dans le burger, plus dans l'en-tête */
-            .nav-cta .cta { display:none; }
-            .nav-cta-menu { display:block; padding:.55rem 0 .2rem; }
-            .nav-cta-menu .cta { display:inline-block; margin-top:.4rem; }
-            .layout { grid-template-columns:1fr; }
-            .sidebar { border-left:none; padding-left:0; border-top:1px solid color-mix(in srgb, var(--ink) 20%, var(--bg)); padding-top:1rem; }
-            .cards { grid-template-columns:1fr; }
-            /* Carte empilée : titre -> image -> texte (l'image reste au
-            milieu, pas collée au titre). */
-            .cards a.card { display:flex; flex-direction:column; }
-            .cards a.card > h2 { order:0; grid-column:auto; }
-            .card img.cover { order:1; grid-column:auto; grid-row:auto; width:100%;
-                            height:auto; min-height:150px; margin:.4rem 0 .2rem; }
-            .cards a.card .card-body { order:2; grid-column:auto; }
-            /* Footer : une seule colonne, barre légale empilée */
-            .foot-grid { grid-template-columns:1fr; gap:1.5rem; }
-            .foot-bar { flex-direction:column; gap:.2rem; }
-            .wrap { padding:0 1rem; }
-            article img.float-left, article img.float-right { float:none; width:100%; margin:1.2rem 0; }
-        }
-CSS;
+    // ---- CSS du site, en cascade de résolution :
+    // 1. sites/<nom>/assets/style/style.css : feuille COMPLÈTE propre au
+    //    site. Un dossier de site copié-collé embarque son style ; si le
+    //    style d'un site plaît à un autre, on duplique juste le fichier.
+    //    AUCUNE couleur dedans : la palette vit dans config.php et est
+    //    injectée par les variables :root ci-dessus -> dupliquer un css
+    //    d'un site à l'autre ne demande aucune modification.
+    // 2. themes/base.css (ou themes/<x>.css via 'theme' => ['css' => ...]) :
+    //    feuille commune du dépôt, utilisée quand le site n'a pas la sienne.
+    // NB : le dossier assets/style/ est ignoré par process_assets (qui ne
+    // scanne que la racine de assets/) -> pas de copie parasite dans dist.
+    $candidates = [];
+    if ($siteDir !== '') {
+        $candidates[] = $siteDir . '/assets/style/style.css';
+    }
+    $candidates[] = __DIR__ . '/themes/' . ($t['css'] ?? 'base.css');
+    $css = false;
+    $cssFile = '';
+    foreach ($candidates as $c) {
+        if (is_file($c)) { $cssFile = $c; $css = file_get_contents($c); break; }
+    }
+    if ($css === false) {
+        fwrite(STDERR, "ERREUR : aucun CSS trouvé (cherchés : "
+            . implode(' | ', $candidates) . ").\n");
+        exit(1);
+    }
 
     return $root . $css;
 }
@@ -1027,7 +763,7 @@ function build_site(string $name, string $siteDir): int
 
     // style.css thémé par site
     if (!is_dir("$out/assets")) @mkdir("$out/assets", 0775, true);
-    file_put_contents("$out/assets/style.css", site_css($CONFIG['theme'] ?? []));
+    file_put_contents("$out/assets/style.css", site_css($CONFIG['theme'] ?? [], $siteDir));
     // Cache-busting : les assets sont cachés 30 j côté nginx, donc l'URL
     // du CSS porte l'empreinte de son contenu. Un seul octet qui change ->
     // nouvelle URL -> le navigateur (même un iPhone avec son vieux cache)
@@ -1253,15 +989,33 @@ function build_site(string $name, string $siteDir): int
                 . '<span id="contenu"></span>';
         }
 
-        $jsonld_org = json_encode([
+        $jsonld = [
             '@context' => 'https://schema.org',
             '@type' => $CONFIG['schema_type'] ?? 'Organization',
             'name' => $CONFIG['site_name'],
             'url' => $CONFIG['site_url'] . '/',
             'email' => 'mailto:' . $CONFIG['email'],
             'description' => $CONFIG['description'],
-            'sameAs' => array_values(array_filter(array_column($CONFIG['menu'] ?? [], 'href'))),
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        ];
+        /* ---- GEO : les IA (ChatGPT, Perplexity, Gemini) citent d'autant
+           mieux l'entreprise que les faits sont denses et structurés.
+           Chaque clé est optionnelle dans config.php : absente = omise.
+           NB : sameAs ne doit PAS contenir les liens internes du site mais
+           les profils externes (LinkedIn, GitHub, dépôts publics...). */
+        $geo_keys = [
+            'telephone'   => $CONFIG['telephone'] ?? null,
+            'foundingDate' => $CONFIG['founded'] ?? null,
+            'priceRange'  => $CONFIG['price_range'] ?? null,
+            'address'     => $CONFIG['address'] ?? null,
+            'areaServed'  => $CONFIG['area_served'] ?? null,
+            'founder'     => isset($CONFIG['author'])
+                ? ['@type' => 'Person', 'name' => $CONFIG['author']] : null,
+            'sameAs'      => $CONFIG['same_as'] ?? null,
+        ];
+        foreach ($geo_keys as $k => $v) {
+            if ($v !== null) { $jsonld[$k] = $v; }
+        }
+        $jsonld_org = json_encode($jsonld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         file_put_contents("$out/index.html", layout(
             // SEO : title d'accueil dédié, configurable, sans toucher à la
@@ -1550,6 +1304,11 @@ HTML;
     /* ---- Fichiers de vérification racine (Search Console etc.) : copie directe ---- */
     foreach (glob("$siteDir/google*.html") ?: [] as $f) {
         copy($f, "$out/" . basename($f));
+    }
+    // llms.txt (convention pour les crawlers d'IA : Perplexity, GPTBot...)
+    // : posé à la racine du site -> servi à https://<site>/llms.txt.
+    if (is_file("$siteDir/llms.txt")) {
+        copy("$siteDir/llms.txt", "$out/llms.txt");
     }
 
     /* ---- sitemap.xml ---- */
