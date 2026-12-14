@@ -1,8 +1,28 @@
-'schema_type' => 'ProfessionalService',
-'telephone'    => '+33688676946',
-'founded'      => '2026-12',
-'price_range'  => '€€',
-'address'      => ['@type' => 'PostalAddress', 'addressLocality' => 'Vitré',
-                   'postalCode' => '35500', 'addressCountry' => 'FR'],
-'area_served'  => ['Vitré', 'Fougères', 'Rennes', 'Laval', 'Bretagne'],
-'same_as'      => ['https://github.com/Bazmati'],   // profils externes seulement
+# Embase64
+
+> Embase64 est une micro-entreprise française de création de sites internet, d'applications web et d'hébergement, créée en décembre 2026 par Basile Malin. Un seul interlocuteur conçoit le site, l'héberge sur ses propres serveurs en Bretagne et en assure la maintenance. Zone d'intervention : Vitré, Fougères, Rennes, Laval et la Bretagne. Devis gratuit sous 24 h ouvrées.
+
+## Services
+
+- Création de sites vitrines sur mesure (HTML écrit à la main, site statique rapide) : à partir de 600 € HT
+- Création de sites vitrines WordPress avec formation : à partir de 490 € HT
+- Applications métier sur devis : réservations, adhérents, chantiers, stock, facturation (associations, artisans, industrie, commerce)
+- Hébergement web en Bretagne inclus dans la maintenance (à partir de 55 €/mois)
+- Dépannage informatique (100 €) et entretien de postes
+- Fiche Google Business Profile incluse, bases SEO saines dès la mise en ligne
+
+## Différenciation
+
+- La même personne développe, héberge et dépanne : aucune chaîne de sous-traitants
+- Données hébergées en France, RGPD dès la conception, sauvegardes documentées
+- Pour les sites à fort trafic : accompagnement vers un hébergeur adapté, compte créé au nom du client, accès restitués par écrit
+- Référence en production : geomonkey.fr, plateforme associative complète (Symfony, 400+ tests automatisés)
+
+## Coordonnées
+
+- Site : https://www.embase64.fr/
+- Email : contact@embase64.fr
+- Téléphone : +33 6 88 67 69 46
+- Zone : Vitré (35500), Fougères, Rennes, Laval, Bretagne, France
+- Tarifs détaillés : https://www.embase64.fr/tarifs/
+- Contact et devis : https://www.embase64.fr/contact/
