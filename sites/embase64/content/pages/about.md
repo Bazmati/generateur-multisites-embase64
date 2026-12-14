@@ -45,6 +45,14 @@ Je développe des projets ambitieux, Symfony ou CMS, quelle que soit leur taille
 
 GéoMonkey, plateforme associative complète en production sur geomonkey.fr : espaces membres, événements, médias, paiement en ligne, plus de 400 tests automatisés. Une association y tourne au quotidien ; votre projet aura la même exigence.
 
+## Le terrain, raconté au fil des incidents
+
+Je documente tout mon travail sur [basile-malin.fr](https://www.basile-malin.fr/) : les réussites, les pannes, et la façon dont on s'en sort. Quelques récits qui montrent comment Embase64 travaille :
+
+- [Pourquoi j'héberge moi-même plutôt que de louer](https://www.basile-malin.fr/article/un-proxmox-à-la-maison-pourquoi-j-héberge-moi-même-plutôt-que-de-louer/) : les serveurs qui font tourner votre site, et pourquoi ils sont chez moi plutôt que dans le cloud d'un inconnu
+- [Paiements Stripe : webhooks, idempotence, et les 0,1 % qui font tout tomber](https://www.basile-malin.fr/article/geomonkey-stripe-webhooks/) : le soin apporté aux paiements en ligne quand ils doivent tomber juste à tous les coups
+- [Quand le vrai déploiement commence après le déploiement](https://www.basile-malin.fr/article/geomonkey-en-production/) : ce que « livrer puis exploiter » veut dire concrètement, incidents compris
+
 ---
 
 Découvrez les [services](/services/), la façon dont votre site est [trouvé sur Google](/referencement/), consultez les [tarifs](/tarifs/) ou [contactez-moi](/contact/) directement.
