@@ -9,6 +9,21 @@
  *    config.php (tableau), content/ (articles .md + pages/*.md),
  *    assets/ (images sources), dist/ (généré, un vhost par site).
  *
+ *  CSS — RÉSOLUTION EN CASCADE (v3, 13/12/2026) :
+ *    1. sites/<nom>/assets/style/style.css : feuille COMPLÈTE propre au
+ *       site. Le dossier site est autonome (config + contenu + style) :
+ *       pour créer un site qui ressemble à un autre, dupliquer le dossier
+ *       ou juste ce fichier, puis changer la palette dans config.php —
+ *       AUCUNE couleur ne vit dans le CSS, tout passe par les variables
+ *       :root injectées depuis config.php ('theme' => [...]).
+ *    2. themes/base.css (fallback) : feuille commune du dépôt, utilisée
+ *       quand le site n'a pas la sienne. Variante possible :
+ *       'theme' => ['css' => 'x.css'] -> themes/x.css.
+ *    Retouches légères d'un site : sites/<nom>/assets/css/*.css, liées
+ *    APRÈS la feuille de base (surcharge en cascade).
+ *    NB : assets/style/ est ignoré par process_assets (aucune copie
+ *    parasite dans dist/).
+ *
  *  UTILISATION :
  *      php build.php                  tous les sites
  *      php build.php blog            un seul site
