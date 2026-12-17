@@ -1,4 +1,4 @@
-/* Le Bouche à Oreille — réglages spécifiques (héritent de la palette :root) */
+/* Le Bouche à Oreille — réglages spécifiques (variables : --accent, --accent-dark, --ink, --bg, --muted) */
 /* Le rouge #EE4159 : accents, boutons, grands textes UNIQUEMENT (3,76:1 sur blanc) */
 
 .b-hero em { color: var(--accent); font-style: normal; }
@@ -12,11 +12,10 @@
 
 /* Tableau guide des quantités */
 .table-quantites { width: 100%; border-collapse: collapse; }
-.table-quantites th { background: var(--dark); color: var(--on-dark); padding: .6rem .8rem; text-align: left; }
-.table-quantites td { padding: .6rem .8rem; border-bottom: 1px solid color-mix(in srgb, var(--text) 20%, transparent); }
+.table-quantites th { background: var(--ink); color: var(--bg); padding: .6rem .8rem; text-align: left; }
+.table-quantites td { padding: .6rem .8rem; border-bottom: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); }
 
-/* Nav logo-center : groupe compact centré, liens contre le logo */
-/* Logo débordant : hors flux, la nav conserve sa hauteur */
+/* Nav logo-center : logo débordant hors flux, la nav conserve sa hauteur */
 header { position: relative; overflow: visible; }
 .brand-logo-center {
     position: absolute; left: 50%; top: 0;
@@ -27,14 +26,23 @@ header { position: relative; overflow: visible; }
     border-radius: 50%; background: var(--bg);
     box-shadow: 0 2px 10px rgba(88, 89, 90, .18);
 }
-.nav-center { display: flex; justify-content: center; column-gap: 190px; min-width: 0; }
-.nav-group a { color: var(--ink); text-decoration: none; margin-right: 1.25rem; }
-.nav-group a:last-child { margin-right: 0; }
-.nav-group a:hover { color: var(--accent); }
 .header-inner { min-height: 80px; }
 
+/* Desktop UNIQUEMENT : les deux groupes de liens de part et d'autre du logo.
+   (min-width:801px obligatoire : hors media query, ce display:flex serait
+   le dernier de la cascade et écraserait le display:none du panneau burger
+   du thème de base en mobile.) */
+@media (min-width: 801px) {
+    .nav-center { display: flex; justify-content: center; column-gap: 190px; }
+    .nav-group a { color: var(--ink); text-decoration: none; margin-right: 1.25rem; }
+    .nav-group a:last-child { margin-right: 0; }
+    .nav-group a:hover { color: var(--accent); }
+}
 
-/* Mobile — variante logo-center : empilement complet, pas de burger */
+/* Mobile : comportement burger standard du thème de base.
+   On ne touche RIEN au display de .nav-center — la base gère
+   le panneau fermé/ouvert. Seuls le logo (retour dans le flux,
+   taille 60) et les groupes (liens = items du panneau) s'ajustent. */
 @media (max-width: 800px) {
     .header-inner { min-height: 0; }
     .brand-logo-center { position: static; transform: none; }
@@ -42,6 +50,5 @@ header { position: relative; overflow: visible; }
         width: 60px; height: 60px;
         border-radius: 0; background: none; box-shadow: none;
     }
-    /* Les liens des deux groupes deviennent items directs du panneau */
     .nav-group { display: contents; }
 }
