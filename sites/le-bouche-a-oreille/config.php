@@ -3,6 +3,7 @@ return [
     'site_name'   => 'Le Bouche à Oreille',
     'site_url'    => 'https://www.le-bouche-a-oreille.fr',
     'author'      => 'Le Bouche à Oreille — Charles Fougères',
+    'host_name' => 'Basile Malin — serveur privé',
     'favicon'     => 'logo.svg',
     'email'       => 'fougerescharles@gmail.com',
     'description' => 'Traiteur d\'amuse-bouches sucrés et salés à Vitré, Laval, Port-Brillet, Argentré et Étrées : apéro dinatoire, réception, mariage, séminaire, communion.',
