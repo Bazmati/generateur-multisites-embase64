@@ -3,10 +3,6 @@
 
 .b-hero em { color: var(--accent); font-style: normal; }
 
-/* Hero : une seule image de fond, pas d'animation carrousel */
-.hero-band.has-slides .hero-slide { animation: none; }
-.hero-band.has-slides .hero-slide:first-of-type { opacity: 1; }
-
 /* Bordures "dentelle" clin d'œil au logo sur les cards du catalogue */
 .card--bouchee {
   border: 3px solid var(--accent);
@@ -19,7 +15,7 @@
 .table-quantites th { background: var(--ink); color: var(--bg); padding: .6rem .8rem; text-align: left; }
 .table-quantites td { padding: .6rem .8rem; border-bottom: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); }
 
-/* Nav logo-center : logo débordant hors flux, la nav conserve sa hauteur */
+/* Nav logo-center : logo débordant hors flux, la nav garde sa hauteur */
 header { position: relative; overflow: visible; }
 .brand-logo-center {
     position: absolute; left: 50%; top: 0;
@@ -46,10 +42,7 @@ header { position: relative; overflow: visible; }
     .nav-group a:hover { color: var(--accent); }
 }
 
-/* Mobile : comportement burger standard du thème de base.
-   On ne touche RIEN au display de .nav-center — la base gère
-   le panneau fermé/ouvert. Seuls le logo (retour dans le flux,
-   taille 60) et les groupes (liens = items du panneau) s'ajustent. */
+/* Mobile : burger standard du thème, on ne touche PAS au display de .nav-center */
 @media (max-width: 800px) {
     .header-inner { min-height: 0; }
     .brand-logo-center { position: static; transform: none; }
