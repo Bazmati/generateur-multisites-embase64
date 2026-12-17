@@ -39,7 +39,7 @@ return [
         ['label' => 'Embase64',   'href' => 'https://www.embase64.fr/', 'external' => true],
         ['label' => 'CV',          'href' => 'https://bazmati.github.io/basile-malin-cv-2026/', 'external' => true],
         ['label' => 'GitHub',      'href' => 'https://github.com/bazmati', 'external' => true],
-        ['label' => 'RSS',         'href' => 'feed.xml'],
+        ['label' => 'RSS', 'href' => 'https://www.basile-malin.fr/feed.xml', 'external' => true],
     ],
 
     // Sidebar catégories/tags/derniers articles
