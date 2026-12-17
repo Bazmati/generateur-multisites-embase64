@@ -1,11 +1,13 @@
-/* ---- Feuille CRÊPERIE (démo Embase64) ----
+/* ---- Feuille CRÊPERIE v2 (démo Embase64, esprit Crêpe Touch) ----
    Dérivée de themes/base.css, mêmes sélecteurs : le builder HTML
-   fonctionne sans changement. Différences : titres sérif, logo rond,
-   CTA pilule, arrondis généreux, ombres chaudes, en-têtes ardoise.
+   fonctionne sans changement. Différences : titres RONDS et gras
+   (Arial Rounded/Trebuchet, zéro téléchargement), logo rond, CTA
+   pilules dodues, arrondis très généreux, ombres chaudes.
    PALETTE : aucune couleur ici, tout vient des :root de config.php.
-   Crêperie : bg #FBF3E4 · ink #3A2A20 · accent #C05A11 (bordures et
-   titres uniquement, AA) · accent_dark #9C470C · muted #6E5B4A.
-   Site de démonstration — aucune crêperie réelle ne correspond. */
+   Miel-doré : bg #FDF5E4 · ink #33231A · accent #E9A400 (bordures et
+   titres sur fond brun, ≈7:1 ✓) · accent_dark #B87B00 · muted #7A6752.
+   AA : jamais de doré en texte courant sur crème (≈2:1) — le brun porte
+   le texte. Site de démonstration — aucune crêperie réelle. */
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
 body { font:17px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); margin:0;
@@ -45,7 +47,7 @@ fond cuivre du footer (encre/ivoire ≈ 15.7:1). Bordure encre au repos
 survol : la couleur reste décorative, la lisibilité ne dépend que du
 duo encre/ivoire. */
 .cta { display:inline-block; background:var(--ink); color:var(--bg); text-decoration:none;
-    padding:.6rem 1.4rem; border-radius:999px; font-weight:700; font-size:1rem;
+    padding:.7rem 1.6rem; border-radius:999px; font-weight:800; font-size:1.05rem;
     border:2px solid var(--ink);
     transition: border-color .25s ease, transform .25s ease; }
 .cta:hover { border-color:var(--bg); transform:translateY(-2px); }
@@ -57,7 +59,7 @@ a { transition: color .25s ease, border-color .25s ease, background-color .25s e
 main a:not(.card):not(.tag):hover { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
 /* Accroche de la page d'accueil */
 .hero-intro { font-size:1.05rem; line-height:1.8; margin:0 0 2rem; padding:1.2rem 1.5rem;
-              border-left:3px solid var(--accent); background:color-mix(in srgb, var(--accent) 7%, var(--bg)); border-radius:0 8px 8px 0; }
+              border-left:6px solid var(--accent); background:color-mix(in srgb, var(--accent) 10%, var(--bg)); border-radius:0 18px 18px 0; }
 article h2 { margin-top:2rem; }
 /* ===== Icônes SVG (sprite généré, jeton %%ICON:nom%%) : la couleur
 est calculée AU BUILD (contraste WCAG maximal de la palette du thème)
@@ -71,10 +73,13 @@ a .icon { text-decoration:none; }
 /* ===== Design system « premium pass » ===== */
 /* Police : system-ui conservée (zéro téléchargement, vitesse max,
 identité propre) — décision Embase64 du 7/12/2026. */
-/* Identité crêperie : titres en sérif chaud, corps en system-ui.
-Georgia disponible partout, zéro téléchargement (règle maison). */
+/* Identité crêperie moderne : titres RONDS et gourmands (esprit gaufre
+waffle / Crêpe Touch). Stack système, zéro téléchargement (règle maison) :
+Arial Rounded MT Bold (Mac/Office) -> Trebuchet (lettres amicales) -> Segoe.
+NB : sur cette stack, on graisse fort (800) plutôt que d'ajouter du sérif. */
 article h1, article h2, article h3, .hero-band .hero-title,
-header h1 a, .foot-logo { font-family:Georgia, 'Iowan Old Style', 'Times New Roman', serif; }
+header h1 a, .foot-logo { font-family:'Arial Rounded MT Bold', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+                          font-weight:800; }
 /* Échelle typographique fluide : le titre hero respire */
 article h1 { font-size:clamp(2rem, 5vw, 3.2rem); line-height:1.15; letter-spacing:-.02em; margin:.5rem 0 1rem; }
 article h2 { font-size:clamp(1.5rem, 3.2vw, 2.2rem); line-height:1.2; letter-spacing:-.015em; }
@@ -84,7 +89,7 @@ Fond anthracite : texte ivoire (15.75:1 ✓), titres cuivre (5.42:1 ✓),
 liens ivoire, textes secondaires ivoire fondue — jamais de gris clair
 sur anthracite sans vérification AA. */
 .sec { padding-bottom:.8rem; }
-.sec.dark { background:var(--ink); color:var(--bg); border-radius:22px;
+.sec.dark { background:var(--ink); color:var(--bg); border-radius:26px;
             padding:1.6rem 2rem 1.8rem; margin:2.2rem 0; }
 .sec.dark > h2 { color:var(--accent); }
 .sec.dark > h2:first-child { margin-top:0; }
@@ -151,7 +156,7 @@ blockquote { border-left:3px solid var(--accent); margin:1.2rem 0; padding:.2rem
 /* Tableaux : en-tête accentué (cuivre sur Embase64, bleu sur le blog) */
 table { border-collapse:collapse; margin:1.2rem 0; width:100%; }
 th, td { border:1px solid color-mix(in srgb, var(--ink) 20%, var(--bg)); padding:.4rem .6rem; text-align:left; }
-th { background:color-mix(in srgb, var(--accent) 12%, var(--bg)); border-bottom:3px double var(--accent); color:var(--accent-dark); font-family:Georgia, serif; }
+th { background:color-mix(in srgb, var(--accent) 15%, var(--bg)); border-bottom:3px solid var(--accent); color:var(--ink); font-family:'Arial Rounded MT Bold', 'Trebuchet MS', 'Segoe UI', sans-serif; font-weight:800; }
 /* Footer : bande pleine largeur couleur accent (cuivre sur Embase64,
 bleu sur le blog) — 3 colonnes puis barre légale.
 CONTRASTES WCAG AA : sur fond accent, tout le texte courant est en
@@ -207,7 +212,7 @@ texte, un titre par-dessus aurait fait « textes sur textes ». */
 .cards a.card p { margin:.45rem 0 0; font-size:.92rem; color:var(--muted); }
 .card img.cover { grid-column:2; grid-row:2; width:100%; height:100%;
                 min-height:150px; object-fit:cover; border-radius:8px; margin:0; }
-article img { max-width:100%; height:auto; border-radius:12px; display:block; margin:1.2rem auto; }
+article img { max-width:100%; height:auto; border-radius:18px; display:block; margin:1.2rem auto; }
 /* Positionnement libre des images : ![alt](assets/x.jpg "classe") */
 article img.float-left  { float:left;  width:38%; margin:0 1.25rem .5rem 0; border-radius:8px; }
 article img.float-right { float:right; width:38%; margin:0 0 .5rem 1.25rem; border-radius:8px; }
@@ -298,4 +303,93 @@ Les icônes hamburger/croix basculent via aria-expanded. */
     .foot-bar { flex-direction:column; gap:.2rem; }
     .wrap { padding:0 1rem; }
     article img.float-left, article img.float-right { float:none; width:100%; margin:1.2rem 0; }
+}
+
+/* ============================================================
+   v3 — CRÊPERIE "Crêpe Touch style" : carrousel héro, nav
+   flottante, bandeau animé, entrées animées. Tout en CSS pur,
+   le HTML/carrousel vient du builder (config 'hero' slides).
+   ============================================================ */
+
+/* ---- Carrousel héro : photos en fondu + Ken Burns ---- */
+.hero-band.has-slides { background:var(--ink); }
+/* Voile dégradé : le texte ivoire reste lisible sur toute photo (AA) */
+.hero-band.has-slides::before { content:""; position:absolute; inset:0; z-index:0;
+    background:linear-gradient(180deg,
+        color-mix(in srgb, var(--ink) 74%, transparent),
+        color-mix(in srgb, var(--ink) 34%, transparent) 45%,
+        var(--ink)); }
+.hero-slide { position:absolute; inset:0; margin:0;
+    background-size:cover; background-position:center;
+    opacity:0; will-change:opacity, transform; }
+/* Tout le contenu du héro passe AU-DESSUS des photos */
+.hero-band.has-slides > *:not(.hero-slide) { position:relative; z-index:1; }
+
+/* ---- Nav flottante en pastille sombre (totalement différente) ---- */
+header { background:transparent; border-bottom:0; box-shadow:none; padding:.7rem 0; }
+header .header-inner { background:color-mix(in srgb, var(--ink) 90%, transparent);
+    border-radius:999px; padding:.5rem 1.3rem;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 8px 30px color-mix(in srgb, var(--ink) 30%, transparent);
+    border-bottom:0; }
+header h1 a { color:var(--bg); }
+header h1 a span { color:var(--accent); }
+nav a { color:color-mix(in srgb, var(--bg) 85%, transparent); font-weight:700; }
+nav a:hover { color:var(--accent); }
+.burger { color:var(--bg); }
+/* CTA doré dans la pastille : fond doré, texte brun (AA inversé ✓) */
+.nav-cta .cta, .nav-cta-menu .cta { background:var(--accent); color:var(--ink);
+    border:2px solid var(--accent); }
+.nav-cta .cta:hover, .nav-cta-menu .cta:hover { border-color:var(--bg);
+    background:var(--accent); color:var(--ink); transform:translateY(-2px) scale(1.04); }
+.nav-cta .cta:focus-visible, .nav-cta-menu .cta:focus-visible { outline-color:var(--bg); }
+/* Panneau burger sombre assorti à la pastille */
+.nav-center { background:color-mix(in srgb, var(--ink) 92%, transparent);
+    backdrop-filter:blur(10px); border-radius:0 0 18px 18px; }
+.nav-center a { border-bottom:1px solid color-mix(in srgb, var(--bg) 12%, transparent); }
+
+/* ---- CTA rebondissants ---- */
+.cta:hover { transform:translateY(-3px) scale(1.03); box-shadow:0 10px 24px color-mix(in srgb, var(--ink) 22%, transparent); }
+.cta-ghost { border-color:var(--bg); }
+
+/* ---- Entrées animées : sections qui montent au chargement ---- */
+@keyframes riseIn { from { opacity:0; transform:translateY(1.6rem); }
+                    to   { opacity:1; transform:translateY(0); } }
+article section { animation:riseIn .8s cubic-bezier(.2,.7,.3,1) both; }
+article section:nth-of-type(2) { animation-delay:.12s; }
+article section:nth-of-type(3) { animation-delay:.24s; }
+article section:nth-of-type(4) { animation-delay:.36s; }
+article section:nth-of-type(5) { animation-delay:.48s; }
+/* Le héro arrive légèrement après le carousel (0,2 s) */
+.hero-band .hero-title { animation:riseIn 1s cubic-bezier(.2,.7,.3,1) .25s both; }
+.hero-band .hero-sub   { animation:riseIn 1s cubic-bezier(.2,.7,.3,1) .45s both; }
+.hero-band .hero-ctas  { animation:riseIn 1s cubic-bezier(.2,.7,.3,1) .65s both; }
+
+/* ---- Cartes : la photo zoome au survol ---- */
+.cards a.card { overflow:hidden; }
+.card img.cover { transition:transform .5s ease; }
+.cards a.card:hover img.cover { transform:scale(1.07); }
+
+/* ---- Tableaux : coins ronds façon ardoise ---- */
+table { border-radius:16px; overflow:hidden; border-collapse:separate; border-spacing:0; }
+td { border-bottom:1px solid color-mix(in srgb, var(--ink) 10%, var(--bg)); }
+tr:last-child td { border-bottom:0; }
+
+/* ---- Footer : haut très arrondi + bandeau animé (marquee CSS pur) ---- */
+footer { border-radius:30px 30px 0 0; margin-top:0; }
+footer::before { display:block; overflow:hidden; white-space:nowrap;
+    font-family:'Arial Rounded MT Bold', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    font-weight:800; font-size:1.25rem; letter-spacing:.02em;
+    color:var(--bg); padding:.4rem 0 1.2rem; opacity:.9;
+    content:"Beurre demi-sel ★ Blé noir du moulin ★ Froment bio ★ Cidre brut fermier ★ Caramel maison ★ Beurre demi-sel ★ Blé noir du moulin ★ Froment bio ★ Cidre brut fermier ★ Caramel maison ★";
+    animation:tick 26s linear infinite; }
+@keyframes tick { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+
+/* ---- Accessibilité : mouvement réduit = tout figé mais complet ---- */
+@media (prefers-reduced-motion:reduce) {
+    .hero-slide { animation:none !important; opacity:1; }
+    .hero-slide:nth-of-type(n+2) { opacity:0; }
+    footer::before { animation:none; }
+    article section, .hero-band .hero-title, .hero-band .hero-sub, .hero-band .hero-ctas { animation:none; }
+    .cta:hover { transform:none; }
 }

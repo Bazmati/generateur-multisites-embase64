@@ -3,7 +3,7 @@
 # ============================================================
 ---
 title: Bienvenue
-description: Crêperie traditionnelle à Vitré : galettes de blé noir, crêpes de froment, cidre brut. Produits locaux, salle voûtée du vieux Vitré, terrasse face au château.
+description: Crêperie traditionnelle à Vitré : galettes de blé noir, crêpes de froment, cidre brut. Produits locaux, salle voûtée du vieux Vitré, terrasse face au château. Ceci est un site de démonstration réaliser par embase64.
 ---
 
 ## La crêperie du vieux Vitré
