@@ -1085,24 +1085,23 @@ function build_site(string $name, string $siteDir): int
             $heroSlides = '';
             $heroSlidesStyle = '';
             $slides = $h['slides'] ?? [];
-            // Le carrousel n'a de sens qu'à partir de 2 slides : avec une
-            // seule image, les keyframes feraient un cycle opacity 1 -> 0
-            // (image invisible en fin de cycle) et le <style> injecté dans
-            // le body écraserait toute règle du site. Une slide = fond
-            // statique, aucun style embarqué.
-            if ($slides !== [] && count($slides) > 1) {
+            if ($slides !== []) {
                 $n = count($slides);
                 $dur = max(2, (int) ($h['slides_seconds'] ?? 6)); // s par slide
                 $total = $n * $dur;
                 $fade = min(15, (int) round(100 / $n / 4)); // % de fondu
                 $on = round(100 / $n, 2);                   // fenêtre visible
-                $heroSlidesStyle = '<style>'
+                // Animation UNIQUEMENT à partir de 2 slides : avec une
+                // seule image, les keyframes font un cycle opacity 1 -> 0
+                // (image invisible en fin de cycle). Une slide = fond
+                // statique, aucun <style> embarqué.
+                $heroSlidesStyle = $n > 1 ? ('<style>'
                     . '.hero-band.has-slides .hero-slide { animation:heroSlide ' . $total . 's linear infinite; }'
                     . '@keyframes heroSlide { 0% { opacity:1; transform:scale(1); }'
                     . ' ' . max(0, $on - $fade) . '% { opacity:1; transform:scale(1.07); }'
                     . ' ' . $on . '% { opacity:0; transform:scale(1.07); }'
                     . ' 100% { opacity:0; transform:scale(1.07); } }'
-                    . '</style>';
+                    . '</style>') : '';
                 $i = 0;
                 foreach ($slides as $s) {
                     $heroSlides .= '<figure class="hero-slide" role="img" aria-label="'

@@ -106,7 +106,24 @@ l'ancre #contenu posée juste sous le hero. */
 .hero-scroll:hover { opacity:1; }
 @keyframes hero-bounce { 0%,100% { transform:translateX(-50%) translateY(0); }
                          50%     { transform:translateX(-50%) translateY(.4rem); } }
-@media (prefers-reduced-motion:reduce) { .hero-scroll { animation:none; } }
+/* ---- Hero à slides (carrousel CSS pur généré par le builder) ---- */
+.hero-band.has-slides { position:relative;
+    background:linear-gradient(180deg,
+        color-mix(in srgb, var(--ink) 74%, transparent),
+        color-mix(in srgb, var(--ink) 34%, transparent) 45%,
+        var(--ink)); }
+.hero-slide { position:absolute; inset:0; margin:0;
+    background-size:cover; background-position:center;
+    opacity:0; will-change:opacity, transform; }
+/* Une seule slide : visible par défaut (sans animation pour l'illuminer).
+   À 2+ slides, l'animation générée par le build prend le dessus. */
+.hero-band.has-slides .hero-slide:first-of-type { opacity:1; }
+/* Le contenu du héro passe au-dessus des photos */
+.hero-band.has-slides > *:not(.hero-slide) { position:relative; z-index:1; }
+@media (prefers-reduced-motion:reduce) {
+    .hero-slide { animation:none !important; opacity:1; }
+    .hero-slide:nth-of-type(n+2) { opacity:0; }
+}
 .hero-band .hero-title { font-size:clamp(2.2rem, 5.5vw, 3.6rem); line-height:1.1;
                         letter-spacing:-.02em; margin:0 0 .8rem; color:var(--bg); }
 .hero-band .hero-title span { color:var(--accent); }

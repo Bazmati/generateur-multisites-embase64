@@ -32,12 +32,15 @@ header { position: relative; overflow: visible; }
 }
 .header-inner { min-height: 80px; }
 
-/* Desktop UNIQUEMENT : les deux groupes de liens de part et d'autre du logo.
-   (min-width:801px obligatoire : hors media query, ce display:flex serait
-   le dernier de la cascade et écraserait le display:none du panneau burger
-   du thème de base en mobile.) */
+/* Desktop : placement explicite — le h1 du logo est hors flux (absolu),
+   sans ça la grille auto-place nav-center en col 1 et le burger en col 2. */
 @media (min-width: 801px) {
-    .nav-center { display: flex; justify-content: center; column-gap: 190px; }
+    .nav-center {
+        grid-column: 2; grid-row: 1;
+        display: flex; justify-content: center; column-gap: 190px;
+        justify-self: center;
+    }
+    .nav-cta { grid-column: 3; grid-row: 1; }
     .nav-group a { color: var(--ink); text-decoration: none; margin-right: 1.25rem; }
     .nav-group a:last-child { margin-right: 0; }
     .nav-group a:hover { color: var(--accent); }
