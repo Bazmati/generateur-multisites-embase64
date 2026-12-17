@@ -1,7 +1,7 @@
 <?php
 return [
     'site_name'   => 'Le Bouche à Oreille',
-    'site_url'    => 'https://www.le-bouche-a-oreille.fr',
+    'site_url'    => 'https://www.lebouche-a-oreille.fr',
     'author'      => 'Le Bouche à Oreille — Charles Fougères',
     'host_name' => 'Basile Malin — serveur privé',
     'favicon'     => 'logo.svg',
@@ -57,5 +57,7 @@ return [
             ['label' => 'Contact',   'slug' => 'contact'],
         ],
     ],
+
+    'footer_note' => 'Site conçu, développé et hébergé par <a href="https://www.embase64.fr/">Embase64</a> — zéro traceur, 100 % statique.',
 
 ];
