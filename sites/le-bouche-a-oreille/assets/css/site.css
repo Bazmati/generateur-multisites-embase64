@@ -3,6 +3,10 @@
 
 .b-hero em { color: var(--accent); font-style: normal; }
 
+/* Hero : une seule image de fond, pas d'animation carrousel */
+.hero-band.has-slides .hero-slide { animation: none; }
+.hero-band.has-slides .hero-slide:first-of-type { opacity: 1; }
+
 /* Bordures "dentelle" clin d'œil au logo sur les cards du catalogue */
 .card--bouchee {
   border: 3px solid var(--accent);

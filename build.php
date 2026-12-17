@@ -1085,7 +1085,12 @@ function build_site(string $name, string $siteDir): int
             $heroSlides = '';
             $heroSlidesStyle = '';
             $slides = $h['slides'] ?? [];
-            if ($slides !== []) {
+            // Le carrousel n'a de sens qu'à partir de 2 slides : avec une
+            // seule image, les keyframes feraient un cycle opacity 1 -> 0
+            // (image invisible en fin de cycle) et le <style> injecté dans
+            // le body écraserait toute règle du site. Une slide = fond
+            // statique, aucun style embarqué.
+            if ($slides !== [] && count($slides) > 1) {
                 $n = count($slides);
                 $dur = max(2, (int) ($h['slides_seconds'] ?? 6)); // s par slide
                 $total = $n * $dur;
