@@ -42,7 +42,9 @@ header { position: relative; overflow: visible; }
 .nav-side-right { text-align: left; }   /* les liens restent tassés à gauche de leur zone */
 .nav-cta { text-align: left; }          /* neutralise l'alignement CTA */
 .brand-logo-center a { display: inline-block; }
-.brand-logo-center .logo { width: 60px; height: 60px; }
+/* Nav : hauteur fixe, le logo débordant n'y participe plus */
+.header-inner { min-height: 80px; }
+
 
 @media (max-width: 800px) {
     .brand-logo-center { position: static; transform: none; }

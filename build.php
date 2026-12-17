@@ -497,6 +497,8 @@ function layout(string $title, string $description, string $body, array $config,
     $url = $config['site_url'];
     $og_image ??= "$url/assets/avatar.jpg";
     $phone = phone_html($config);
+    $logo_size = (int) ($config['nav']['logo_size'] ?? 60);
+// puis : width="' . $logo_size . '" height="' . $logo_size . '"
 
     // Fil d'Ariane : inséré en haut de la colonne principale
     if ($breadcrumbs) {
@@ -518,7 +520,7 @@ function layout(string $title, string $description, string $body, array $config,
         $nav_menu  = '<h1 class="brand brand-logo-center"><a href="'
                    . htmlspecialchars($config['site_url']) . '/"><img class="logo" src="'
                    . htmlspecialchars($root . 'assets/' . $config['favicon'])
-                   . '" alt="' . $brand_alt . '" width="60" height="60"></a></h1>';
+                   . '" alt="' . $brand_alt . '" width="' . $logo_size . '" height="' . $logo_size . '"></a></h1>';
         $nav_right = '<nav class="nav-side nav-side-right">' . menu_html($config['nav']['right'] ?? [], $root) . '</nav>';
     } else {
         $brand_h1  = '<h1 class="brand"><a href="' . htmlspecialchars($config['site_url']) . '/'
