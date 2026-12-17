@@ -1,0 +1,53 @@
+<?php
+return [
+    'site_name'   => 'Le Bouche à Oreille',
+    'site_url'    => 'https://www.le-bouche-a-oreille.fr',
+    'author'      => 'Le Bouche à Oreille — Charles Fougères',
+    'favicon'     => 'logo.svg',
+    'email'       => 'fougerescharles@gmail.com',
+    'description' => 'Traiteur d\'amuse-bouches sucrés et salés à Vitré, Laval, Port-Brillet, Argentré et Étrées : apéro dinatoire, réception, mariage, séminaire, communion.',
+    'home_title'  => 'Traiteur amuse-bouches à Vitré et Laval — Le Bouche à Oreille',
+
+    // Palette officielle du logo (clé 'theme' du builder)
+    'theme' => [
+        'accent'      => '#EE4159',  // rouge du logo (accents, boutons, liens)
+        'accent_dark' => '#C2132F',  // rouge foncé : survols/actifs
+        'ink'         => '#58595A',  // gris du logo : textes et titres
+        'bg'          => '#FEFEFE',  // blanc du logo : fond des pages
+        'muted'       => '#757677',  // gris clair : textes secondaires
+    ],
+
+    'brand_html' => 'Le Bouche à <span>Oreille</span>',
+
+    'hero' => [
+        'title_html' => 'Vos événements, <em>petits plats et grands moments</em>',
+        'subtitle'    => 'Traiteur d\'amuse-bouches sucrés et salés pour vos réceptions, mariages, séminaires et apéros dinatoires — Vitré, Laval et alentours.',
+        'cta2'        => ['label' => 'Composer ma commande', 'href' => '/commander/'],
+    ],
+
+    'menu' => [
+        ['label' => 'Accueil',       'slug' => ''],
+        ['label' => 'Notre histoire', 'slug' => 'notre-histoire'],
+        ['label' => 'Commander',      'slug' => 'commander'],
+        ['label' => 'Contact',        'slug' => 'contact'],
+    ],
+
+    'legal_line' => 'SIRET 892 172 826 00118 — Port-Brillet (53)',
+
+    'css_files' => ['assets/css/site.css'],
+
+    'nav_layout' => 'logo-center',
+
+    // La nav centrée-logo utilise des listes explicites ;
+    // 'menu' reste inchangé pour le reste du builder (sitemap, etc.)
+    'nav' => [
+        'left'  => [
+            ['label' => 'Accueil',       'slug' => ''],
+            ['label' => 'Notre histoire', 'slug' => 'notre-histoire'],
+        ],
+        'right' => [
+            ['label' => 'Commander', 'slug' => 'commander'],
+            ['label' => 'Contact',   'slug' => 'contact'],
+        ],
+    ],
+];
