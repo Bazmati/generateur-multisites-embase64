@@ -53,11 +53,29 @@
  *      3 colonnes (marque + badges zéro traceur | navigation | contact + CTA)
  *      + barre légale (© année, auteur, legal_line optionnelle) — responsive
  *
- *  NOUVEAUTÉ v2.1 : mentions légales en page .md par site.
+ *  NOUVEAUTÉS v2.1 : mentions légales en page .md par site.
  *    Si content/pages/mentions-legales.md existe, elle est rendue par la
  *    boucle des pages statiques (même style : sections, héro, fil d'Ariane,
  *    canonical propre) et la version par défaut générée ici est SAUTÉE.
  *    Un site sans page .md (futures vitrines) garde la génération auto.
+ *
+ *  NOUVEAUTÉS v2.2 (17/12/2026, rapport Google Search Console) :
+ *    - feed.xml : le <link rel="alternate"> du head pointe désormais vers
+ *      l'URL ABSOLUE site_url/feed.xml (le flux est unique, servi à la
+ *      racine) et n'est émis QUE si le flux est réellement généré
+ *      (site avec au moins un article). Fini les /tag/x/feed.xml et
+ *      /categorie/x/feed.xml annoncés puis introuvables (18 URL en 404
+ *      remontées par Search Console depuis septembre).
+ *    - Footer : les liens légaux (Mentions légales, Politique de
+ *      confidentialité, Conditions de services) ne sont émis QUE si la
+ *      page correspondante existe réellement (auto-générée ou .md du
+ *      site). Mentions légales reste toujours présente : elle est
+ *      générée par défaut si le site n'a pas sa page .md. Fini les
+ *      liens de footer vers des 404 (ex. basile-malin.fr sans page
+ *      politique de confidentialité).
+ *    - Le calcul des slugs servis ($pageSlugs, $hasMlPage) est remonté
+ *      AVANT le rendu de l'index : le footer des pages d'accueil,
+ *      articles, listes et 404 utilise la même source de vérité.
  *
  *  CONVENTION IMAGES : dans les .md, référencer TOUJOURS le nom
  *  d'origine (assets/atelier.jpg) : la conversion .webp et la
@@ -521,6 +539,28 @@ function layout(string $title, string $description, string $body, array $config,
 
     $footer_nav = menu_html($config['menu'] ?? [], $root);
 
+    // [v2.2] Flux RSS : URL ABSOLUE (un seul flux, servi à la racine du
+    // site — un chemin relatif cassait sur les pages de profondeur > 0,
+    // d'où les /tag/x/feed.xml en 404 remontés par Search Console) et
+    // émis uniquement si le flux est réellement généré (site avec
+    // articles : has_feed, calculé dans build_site).
+    $feed_link = !empty($config['has_feed'])
+        ? '    <link rel="alternate" type="application/rss+xml" href="' . $config['site_url'] . '/feed.xml" title="' . $config['site_name'] . '">' . "\n"
+        : '';
+
+    // [v2.2] Liens légaux du footer : UNIQUEMENT les pages réellement
+    // servies. La liste est calculée dans build_site (footer_legal_links)
+    // selon les pages .md du site ; à défaut (appel direct), on retombe
+    // sur mentions-legales, toujours présente (auto-générée par défaut).
+    $legal_nav = '';
+    $legal_links = $config['footer_legal_links'] ?? [
+        ['slug' => 'mentions-legales', 'label' => 'Mentions légales'],
+    ];
+    foreach ($legal_links as $ll) {
+        $legal_nav .= '                <a href="' . $root . htmlspecialchars($ll['slug']) . '/">'
+            . htmlspecialchars($ll['label']) . "</a>\n";
+    }
+
     // Données structurées optionnelles (JSON-LD) fournies par config.php
     $jsonld = !empty($config['jsonld'])
         ? '<script type="application/ld+json">'
@@ -559,8 +599,7 @@ function layout(string $title, string $description, string $body, array $config,
     <meta property="og:description" content="$description">
     <meta property="og:image" content="$og_image">
     <meta name="twitter:card" content="summary">
-    <link rel="alternate" type="application/rss+xml" href="{$root}feed.xml" title="{$config['site_name']}">
-    <link rel="icon" href="{$root}assets/{$config['favicon']}" type="image/webp">
+$feed_link    <link rel="icon" href="{$root}assets/{$config['favicon']}" type="image/webp">
     <link rel="stylesheet" href="{$root}assets/style.css?v={$config['style_v']}">
 $css_links    $crumb_script
 </head>
@@ -615,10 +654,7 @@ $css_links    $crumb_script
             <nav class="foot-col" aria-label="Navigation de pied de page">
                 <h3>Le site</h3>
                 $footer_nav
-                <a href="{$root}mentions-legales/">Mentions légales</a>
-                <a href="{$root}politique-de-confidentialite/">Politique de confidentialité</a>
-                <a href="{$root}conditions-generales-de-services/">Conditions de services</a>
-            </nav>
+$legal_nav            </nav>
             <div class="foot-col">
                 <h3>Parlons-en</h3>
                 <p class="foot-mail"><a href="mailto:{$config['email']}">{$config['email']}</a><br>{$phone} — lun.–ven. 9 h–18 h<br>Réponse sous 24 h ouvrées</p>
@@ -882,6 +918,28 @@ function build_site(string $name, string $siteDir): int
         if ($p['slug'] === 'accueil') { $homePage = $p; unset($pages[$i]); break; }
     }
     $pages = array_values($pages);
+
+    /* ---- [v2.2] Pages réellement servies : slugs + liens légaux du footer.
+       Calculé ICI, avant tout rendu : index, articles, listes et 404
+       utilisent la même source de vérité. Mentions légales est TOUJOURS
+       dans la liste : soit le site fournit sa page .md, soit la version
+       par défaut est générée plus bas. Politique de confidentialité et
+       Conditions de services : uniquement si le site a une page .md —
+       c'est ce qui supprime les liens de footer vers des 404. */
+    $pageSlugs = array_column($pages, 'slug');
+    $hasMlPage = in_array('mentions-legales', $pageSlugs, true);
+    $CONFIG['footer_legal_links'] = [
+        ['slug' => 'mentions-legales', 'label' => 'Mentions légales'],
+    ];
+    foreach ([
+        ['slug' => 'politique-de-confidentialite', 'label' => 'Politique de confidentialité'],
+        ['slug' => 'conditions-generales-de-services', 'label' => 'Conditions de services'],
+    ] as $ll) {
+        if (in_array($ll['slug'], $pageSlugs, true)) $CONFIG['footer_legal_links'][] = $ll;
+    }
+    // Flux RSS : annoncé dans le <head> uniquement s'il sera écrit
+    // (un site vitrine sans article ne génère pas de feed.xml).
+    $CONFIG['has_feed'] = $articles !== [];
 
     // Regroupement catégories / tags (articles uniquement)
     $categories = []; $allTags = [];
@@ -1303,10 +1361,8 @@ function build_site(string $name, string $siteDir): int
     // héro possible, fil d'Ariane, canonical propre) -> on ne génère PAS la
     // version par défaut ci-dessous. Un site sans page .md (futures
     // vitrines) garde le comportement historique.
-    $hasMlPage = false;
-    foreach ($pages as $p) {
-        if ($p['slug'] === 'mentions-legales') { $hasMlPage = true; break; }
-    }
+    // NB v2.2 : $hasMlPage est calculé plus haut, AVANT le rendu de l'index,
+    // car la liste des liens légaux du footer en dépend.
     if (!$hasMlPage) {
     $owner = $CONFIG['author'];
     $host = $CONFIG['host_name'];
@@ -1394,7 +1450,7 @@ HTML;
     /* ---- feed.xml (RSS) ---- */
     $rss = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
         . '<rss version="2.0"><channel>' . "\n"
-        . '  <title>' . htmlspecialchars($CONFIG['site_name']) . '</title>' . "\n"
+        . '  <title>' . htmlspecialchars($CONFIG['site_name']) . "</title>\n"
         . '  <link>' . $CONFIG['site_url'] . "</link>\n"
         . '  <description>' . htmlspecialchars($CONFIG['description']) . "</description>\n";
     foreach (array_slice($articles, 0, 10) as $a) {
