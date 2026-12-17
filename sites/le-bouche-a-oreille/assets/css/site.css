@@ -1,0 +1,51 @@
+/* Le Bouche à Oreille — réglages spécifiques (héritent de la palette :root) */
+/* Le rouge #EE4159 : accents, boutons, grands textes UNIQUEMENT (3,76:1 sur blanc) */
+
+.b-hero em { color: var(--accent); font-style: normal; }
+
+/* Bordures "dentelle" clin d'œil au logo sur les cards du catalogue */
+.card--bouchee {
+  border: 3px solid var(--accent);
+  border-radius: 1.5rem;
+  overflow: hidden;
+}
+
+/* Tableau guide des quantités */
+.table-quantites { width: 100%; border-collapse: collapse; }
+.table-quantites th { background: var(--dark); color: var(--on-dark); padding: .6rem .8rem; text-align: left; }
+.table-quantites td { padding: .6rem .8rem; border-bottom: 1px solid color-mix(in srgb, var(--text) 20%, transparent); }
+
+/* Nav logo-center : groupe compact centré, liens contre le logo */
+/* Logo débordant : hors flux, la nav conserve sa hauteur */
+header { position: relative; overflow: visible; }
+
+.brand-logo-center {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+    z-index: 20;   /* au-dessus du hero quand il déborde */
+}
+.brand-logo-center .logo {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;              /* masque les coins du rect de fond blanc du SVG */
+    background: var(--bg);           /* évite la transparence accidentelle */
+    box-shadow: 0 2px 10px rgba(88, 89, 90, .18);  /* détache le logo du hero */
+}
+
+/* Réserve la place du logo entre les deux menus (sinon les zones se touchent) */
+.nav-center { min-width: 170px; }
+.nav-side a { color: var(--ink); text-decoration: none; margin-right: 1.25rem; }
+.nav-side a:last-child { margin-right: 0; }
+.nav-side a:hover { color: var(--accent); }
+.nav-side-right { text-align: left; }   /* les liens restent tassés à gauche de leur zone */
+.nav-cta { text-align: left; }          /* neutralise l'alignement CTA */
+.brand-logo-center a { display: inline-block; }
+.brand-logo-center .logo { width: 60px; height: 60px; }
+
+@media (max-width: 800px) {
+    .brand-logo-center { position: static; transform: none; }
+    .brand-logo-center .logo { width: 96px; height: 96px; }
+    .nav-center { min-width: 0; }
+}

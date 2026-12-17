@@ -509,6 +509,25 @@ function layout(string $title, string $description, string $body, array $config,
         ?? '<span>' . htmlspecialchars($config['site_name']) . '</span>';
     $brand_alt  = $config['brand_alt'] ?? 'Logo';
     $nav = menu_html($config['menu'] ?? [], $root);
+    // Nav : par défaut marque à gauche, nav centrée, CTA à droite.
+    // Variante « logo-center » (config : nav_layout + nav[left/right]) :
+    // menus gauche/droite et logo seul au centre, sans texte de marque.
+    if (($config['nav_layout'] ?? '') === 'logo-center' && !empty($config['nav'])) {
+        $brand_h1  = '<nav class="nav-side nav-side-left">'
+                   . menu_html($config['nav']['left'] ?? [], $root) . '</nav>';
+        $nav_menu  = '<h1 class="brand brand-logo-center"><a href="'
+                   . htmlspecialchars($config['site_url']) . '/"><img class="logo" src="'
+                   . htmlspecialchars($root . 'assets/' . $config['favicon'])
+                   . '" alt="' . $brand_alt . '" width="60" height="60"></a></h1>';
+        $nav_right = '<nav class="nav-side nav-side-right">' . menu_html($config['nav']['right'] ?? [], $root) . '</nav>';
+    } else {
+        $brand_h1  = '<h1 class="brand"><a href="' . htmlspecialchars($config['site_url']) . '/'
+                   . '"><img class="logo" src="'
+                   . htmlspecialchars($root . 'assets/' . $config['favicon'])
+                   . '" alt="' . $brand_alt . '" width="60" height="60"> ' . $brand_html . '</a></h1>';
+        $nav_menu  = $nav;
+        $nav_right = '';
+    }
     // CTA (zone droite de l'en-tête) : optionnel.
     // Externe/mailto : ['label' => 'Devis gratuit', 'href' => 'mailto:contact@…']
     // Interne :        ['label' => 'Contact', 'href' => 'contact/']
@@ -606,9 +625,9 @@ $css_links    $crumb_script
 <body>
 <header>
     <div class="wrap header-inner">
-        <h1 class="brand"><a href="{$config['site_url']}/"><img class="logo" src="{$root}assets/{$config['favicon']}" alt="$brand_alt" width="60" height="60"> $brand_html</a></h1>
-        <nav class="nav-center" id="nav-menu">$nav<span class="nav-cta-menu">$cta</span></nav>
-        <div class="nav-cta">$cta $burger</div>
+        {$brand_h1}
+        <nav class="nav-center" id="nav-menu">{$nav_menu}<span class="nav-cta-menu">$cta</span></nav>
+        <div class="nav-cta">{$nav_right}$cta $burger</div>
     </div>
 </header>
 <div class="wrap">
