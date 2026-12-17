@@ -46,8 +46,31 @@ header { position: relative; overflow: visible; }
 .header-inner { min-height: 80px; }
 
 
+/* Mobile — variante logo-center : empilement complet, pas de burger */
 @media (max-width: 800px) {
-    .brand-logo-center { position: static; transform: none; }
+    .header-inner { grid-template-columns: 1fr; min-height: 0; }
+    .burger { display: none; }
+
+    /* Le logo ne vit pas dans le panneau burger : on annule le
+       display:none + colonne + bordure du thème de base */
+    .nav-center {
+        grid-column: auto; grid-row: auto;
+        display: block;
+        border-top: 0; padding: 0; min-width: 0;
+        order: -1;                       /* logo remonté en premier */
+    }
+    /* La base style les <a> de .nav-center en « lien de burger »
+       (padding, bordure, 1.1rem) : l'ancre du logo n'en veut pas */
+    .nav-center .brand-logo-center a {
+        padding: 0; border-bottom: 0; font-size: inherit;
+    }
+    .brand-logo-center { position: static; transform: none; text-align: center; }
     .brand-logo-center .logo { width: 96px; height: 96px; }
-    .nav-center { min-width: 0; }
+
+    .nav-side, .nav-cta { display: block; text-align: center; width: 100%; }
+    .nav-side a, .nav-cta a {
+        display: inline-block; margin: 0 .6rem; padding: .3rem 0;
+        font-size: 1rem; border-bottom: 0;
+    }
+    .nav-cta { padding-bottom: .5rem; }
 }
