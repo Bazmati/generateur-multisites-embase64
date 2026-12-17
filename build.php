@@ -978,6 +978,41 @@ function build_site(string $name, string $siteDir): int
         $hero = '';
         if (!empty($CONFIG['hero'])) {
             $h = $CONFIG['hero'];
+
+            /* ---- Carrousel héro (optionnel, config 'hero' => ['slides' => ...]) :
+               fonds photo qui se succèdent en fondu + zoom lent (Ken Burns),
+               en CSS PUR : le builder écrit les delays et les @keyframes
+               calculés selon le nombre de slides, aucune lib, aucun JS.
+               Le texte du héro reste par-dessus, lisible (voile --ink,
+               règle AA inchangée). Images dans assets/ du site.
+               'slides' => [ ['image' => 'x.jpg', 'alt' => '...'], ... ]
+               'slides_seconds' => 6 (durée par slide) */
+            $heroSlides = '';
+            $heroSlidesStyle = '';
+            $slides = $h['slides'] ?? [];
+            if ($slides !== []) {
+                $n = count($slides);
+                $dur = max(2, (int) ($h['slides_seconds'] ?? 6)); // s par slide
+                $total = $n * $dur;
+                $fade = min(15, (int) round(100 / $n / 4)); // % de fondu
+                $on = round(100 / $n, 2);                   // fenêtre visible
+                $heroSlidesStyle = '<style>'
+                    . '.hero-band.has-slides .hero-slide { animation:heroSlide ' . $total . 's linear infinite; }'
+                    . '@keyframes heroSlide { 0% { opacity:1; transform:scale(1); }'
+                    . ' ' . max(0, $on - $fade) . '% { opacity:1; transform:scale(1.07); }'
+                    . ' ' . $on . '% { opacity:0; transform:scale(1.07); }'
+                    . ' 100% { opacity:0; transform:scale(1.07); } }'
+                    . '</style>';
+                $i = 0;
+                foreach ($slides as $s) {
+                    $heroSlides .= '<figure class="hero-slide" role="img" aria-label="'
+                        . htmlspecialchars($s['alt'] ?? '') . '" style="background-image:url(\''
+                        . 'assets/' . htmlspecialchars($s['image'] ?? '') . '\'); animation-delay:'
+                        . ($i * $dur) . 's;"></figure>';
+                    $i++;
+                }
+            }
+
             $heroCta = '';
             if (!empty($CONFIG['cta'])) {
                 $heroHref = $CONFIG['cta']['href'] ?? '#';
@@ -992,7 +1027,9 @@ function build_site(string $name, string $siteDir): int
                 $heroCta2 = '<a class="cta cta-ghost" href="' . htmlspecialchars(ltrim($h['cta2']['href'] ?? '#', '/')) . '">'
                     . htmlspecialchars($h['cta2']['label'] ?? 'En savoir plus') . '</a>';
             }
-            $hero = '<section class="hero-band">'
+            $hero = $heroSlidesStyle
+                . '<section class="hero-band' . ($heroSlides !== '' ? ' has-slides' : '') . '">'
+                . $heroSlides
                 . '<h1 class="hero-title">' . ($h['title_html'] ?? htmlspecialchars($h['title'] ?? $CONFIG['site_name'])) . '</h1>'
                 . (isset($h['subtitle']) ? '<p class="hero-sub">' . htmlspecialchars($h['subtitle']) . '</p>' : '')
                 . '<p class="hero-ctas">' . $heroCta . $heroCta2 . '</p>'

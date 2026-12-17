@@ -60,7 +60,6 @@ return [
 
     // Mentions légales : éditeur professionnel (micro-entreprise)
     'editor_status' => 'exploitant une micro-entreprise (micro-entrepreneur)',
-    'schema_type'   => 'ProfessionalService',
 
     'hero' => [
         'title_html' => 'La base de votre <span>numérique</span>',
