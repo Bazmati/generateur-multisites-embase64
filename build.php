@@ -1347,7 +1347,7 @@ HTML;
         'Mentions légales — ' . $CONFIG['site_name'],
         'Mentions légales, hébergement et données personnelles du site ' . $CONFIG['site_name'] . '.',
         $ml_body,
-        $CONFIG, null, '', $make_sidebar(''),
+        $CONFIG, null, '../', $make_sidebar(''),
         [['label' => 'Accueil', 'rel' => '', 'abs' => $CONFIG['site_url'] . '/'],
          ['label' => 'Mentions légales', 'rel' => '', 'abs' => '']]
     ), $CONFIG['site_url'] . '/mentions-legales/'));
