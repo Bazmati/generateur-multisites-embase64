@@ -7,6 +7,8 @@ return [
     'email'       => 'fougerescharles@gmail.com',
     'description' => 'Traiteur d\'amuse-bouches sucrés et salés à Vitré, Laval, Port-Brillet, Argentré et Étrées : apéro dinatoire, réception, mariage, séminaire, communion.',
     'home_title'  => 'Traiteur amuse-bouches à Vitré et Laval — Le Bouche à Oreille',
+    'phone'     => '06 45 34 78 12',
+    'phone_tel' => '+33645347812',
 
     // Palette officielle du logo (clé 'theme' du builder)
     'theme' => [
@@ -41,6 +43,7 @@ return [
     // La nav centrée-logo utilise des listes explicites ;
     // 'menu' reste inchangé pour le reste du builder (sitemap, etc.)
     'nav' => [
+        'logo_size' => 150,
         'left'  => [
             ['label' => 'Accueil',       'slug' => ''],
             ['label' => 'Notre histoire', 'slug' => 'notre-histoire'],
@@ -50,4 +53,5 @@ return [
             ['label' => 'Contact',   'slug' => 'contact'],
         ],
     ],
+
 ];
