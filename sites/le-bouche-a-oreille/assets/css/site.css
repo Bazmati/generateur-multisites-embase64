@@ -57,6 +57,9 @@ header { position: relative; overflow: visible; }
    (« Le Bouche à ») ET le span, l'<img> garde ses dimensions propres */
 .foot-logo { font-size: 0; }
 .foot-logo .logo { width: 180px; height: 180px; }
+/* Lien Embase64 du footer : discret mais identifiable */
+.foot-brand p a { color: var(--bg); text-decoration: none; font-weight: 600; }
+.foot-brand p a:hover { text-decoration: underline; }
 
 /* Desktop : placement explicite — le h1 du logo est hors flux (absolu),
    sans ça la grille auto-place nav-center en col 1 et le burger en col 2. */
