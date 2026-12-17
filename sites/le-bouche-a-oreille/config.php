@@ -23,8 +23,11 @@ return [
 
     'hero' => [
         'title_html' => 'Vos événements, <em>petits plats et grands moments</em>',
-        'subtitle'    => 'Traiteur d\'amuse-bouches sucrés et salés pour vos réceptions, mariages, séminaires et apéros dinatoires — Vitré, Laval et alentours.',
+        'subtitle'    => '...votre sous-titre actuel...',
         'cta2'        => ['label' => 'Composer ma commande', 'href' => '/commander/'],
+        'slides' => [
+            ['image' => 'hero.webp', 'alt' => 'Plateau de dégustation : amuse-bouches sucrés et salés, verrines et brochettes'],
+        ],
     ],
 
     'menu' => [
