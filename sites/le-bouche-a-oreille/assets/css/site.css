@@ -20,57 +20,29 @@
 header { position: relative; overflow: visible; }
 
 .brand-logo-center {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    transform: translateX(-50%);
-    z-index: 20;   /* au-dessus du hero quand il déborde */
+    position: absolute; left: 50%; top: 0;
+    transform: translateX(-50%); z-index: 20;
 }
 .brand-logo-center .logo {
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;              /* masque les coins du rect de fond blanc du SVG */
-    background: var(--bg);           /* évite la transparence accidentelle */
-    box-shadow: 0 2px 10px rgba(88, 89, 90, .18);  /* détache le logo du hero */
+    width: 150px; height: 150px;
+    border-radius: 50%; background: var(--bg);
+    box-shadow: 0 2px 10px rgba(88, 89, 90, .18);
 }
 
-/* Réserve la place du logo entre les deux menus (sinon les zones se touchent) */
-.nav-center { min-width: 170px; }
-.nav-side a { color: var(--ink); text-decoration: none; margin-right: 1.25rem; }
-.nav-side a:last-child { margin-right: 0; }
-.nav-side a:hover { color: var(--accent); }
-.nav-side-right { text-align: left; }   /* les liens restent tassés à gauche de leur zone */
-.nav-cta { text-align: left; }          /* neutralise l'alignement CTA */
-.brand-logo-center a { display: inline-block; }
-/* Nav : hauteur fixe, le logo débordant n'y participe plus */
+/* Liens groupés autour du logo : gap central = largeur logo + marges */
+.nav-center { display: flex; justify-content: center; column-gap: 190px; min-width: 0; }
+.nav-group a { color: var(--ink); text-decoration: none; margin-right: 1.25rem; }
+.nav-group a:last-child { margin-right: 0; }
+.nav-group a:hover { color: var(--accent); }
+
 .header-inner { min-height: 80px; }
 
 
 /* Mobile — variante logo-center : empilement complet, pas de burger */
 @media (max-width: 800px) {
-    .header-inner { grid-template-columns: 1fr; min-height: 0; }
-    .burger { display: none; }
-
-    /* Le logo ne vit pas dans le panneau burger : on annule le
-       display:none + colonne + bordure du thème de base */
-    .nav-center {
-        grid-column: auto; grid-row: auto;
-        display: block;
-        border-top: 0; padding: 0; min-width: 0;
-        order: -1;                       /* logo remonté en premier */
-    }
-    /* La base style les <a> de .nav-center en « lien de burger »
-       (padding, bordure, 1.1rem) : l'ancre du logo n'en veut pas */
-    .nav-center .brand-logo-center a {
-        padding: 0; border-bottom: 0; font-size: inherit;
-    }
-    .brand-logo-center { position: static; transform: none; text-align: center; }
-    .brand-logo-center .logo { width: 96px; height: 96px; }
-
-    .nav-side, .nav-cta { display: block; text-align: center; width: 100%; }
-    .nav-side a, .nav-cta a {
-        display: inline-block; margin: 0 .6rem; padding: .3rem 0;
-        font-size: 1rem; border-bottom: 0;
-    }
-    .nav-cta { padding-bottom: .5rem; }
+    .header-inner { min-height: 0; }
+    .brand-logo-center { position: static; transform: none; }
+    .brand-logo-center .logo { width: 60px; height: 60px; border-radius: 0; background: none; box-shadow: none; }
+    /* Les liens des deux groupes s'affichent comme items directs du panneau */
+    .nav-group { display: contents; }
 }
