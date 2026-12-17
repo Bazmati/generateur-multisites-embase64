@@ -77,6 +77,15 @@
  *      AVANT le rendu de l'index : le footer des pages d'accueil,
  *      articles, listes et 404 utilise la même source de vérité.
  *
+ *  NOUVEAUTÉS v2.3 (17/12/2026, client Le Bouche à Oreille) :
+ *    - Nav variante « logo-center » (config : 'nav_layout' =>
+ *      'logo-center' + 'nav' => ['left' => [...], 'right' => [...],
+ *      'logo_size' => 150]) : logo seul centré en desktop (CSS du site
+ *      le sort du flux pour déborder de la nav), DOM conforme au thème
+ *      de base (marque en zone 1, tous les liens en zone 2, burger en
+ *      zone 3) -> le burger mobile standard fonctionne tel quel.
+ *      Sans la clé nav_layout : comportement 3 zones actuel inchangé.
+ *
  *  CONVENTION IMAGES : dans les .md, référencer TOUJOURS le nom
  *  d'origine (assets/atelier.jpg) : la conversion .webp et la
  *  réécriture des chemins sont automatiques.
@@ -497,8 +506,9 @@ function layout(string $title, string $description, string $body, array $config,
     $url = $config['site_url'];
     $og_image ??= "$url/assets/avatar.jpg";
     $phone = phone_html($config);
+    // Taille du logo de la variante logo-center (config 'nav' => ['logo_size' => …]).
+    // Défaut 60, comme le layout standard.
     $logo_size = (int) ($config['nav']['logo_size'] ?? 60);
-// puis : width="' . $logo_size . '" height="' . $logo_size . '"
 
     // Fil d'Ariane : inséré en haut de la colonne principale
     if ($breadcrumbs) {
@@ -513,15 +523,21 @@ function layout(string $title, string $description, string $body, array $config,
     $nav = menu_html($config['menu'] ?? [], $root);
     // Nav : par défaut marque à gauche, nav centrée, CTA à droite.
     // Variante « logo-center » (config : nav_layout + nav[left/right]) :
-    // menus gauche/droite et logo seul au centre, sans texte de marque.
+    // DOM conforme au thème de base — marque (logo seul) en zone 1,
+    // TOUS les liens en zone 2 (panneau burger en mobile), zone 3 = burger.
+    // Desktop : le logo est centré et déborde via le CSS du site
+    // (position:absolute + column-gap central), mobile : comportement
+    // burger standard du thème, aucune contorsion.
     if (($config['nav_layout'] ?? '') === 'logo-center' && !empty($config['nav'])) {
-        $brand_h1  = '<nav class="nav-side nav-side-left">'
-                   . menu_html($config['nav']['left'] ?? [], $root) . '</nav>';
-        $nav_menu  = '<h1 class="brand brand-logo-center"><a href="'
+        $brand_h1  = '<h1 class="brand brand-logo-center"><a href="'
                    . htmlspecialchars($config['site_url']) . '/"><img class="logo" src="'
                    . htmlspecialchars($root . 'assets/' . $config['favicon'])
                    . '" alt="' . $brand_alt . '" width="' . $logo_size . '" height="' . $logo_size . '"></a></h1>';
-        $nav_right = '<nav class="nav-side nav-side-right">' . menu_html($config['nav']['right'] ?? [], $root) . '</nav>';
+        $nav_menu  = '<span class="nav-group nav-group-left">'
+                   . menu_html($config['nav']['left'] ?? [], $root) . '</span>'
+                   . '<span class="nav-group nav-group-right">'
+                   . menu_html($config['nav']['right'] ?? [], $root) . '</span>';
+        $nav_right = '';
     } else {
         $brand_h1  = '<h1 class="brand"><a href="' . htmlspecialchars($config['site_url']) . '/'
                    . '"><img class="logo" src="'
@@ -779,7 +795,7 @@ function rewrite_asset_urls(string $html, array $map): string
 function crumbs_html(array $items, string $root): string
 {
     // Doublon « Accueil » : les tableaux d'appel contiennent souvent déjà
-    // une entrée Accueil, que ce helper préfixe lui aussi -> on la retire.
+    // une entrée Accueil, que ce helper préfixe aussi -> on la retire.
     while (($items[0]['label'] ?? '') === 'Accueil') array_shift($items);
     $html = '<nav class="crumbs"><a href="' . $root . '">Accueil</a>';
     $last = array_pop($items);
