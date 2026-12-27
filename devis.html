@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Outil devis — Embase64</title>
+<style>
+  :root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+          color:#343638; background:#F5F1E8; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:1.5rem; }
+  .wrap { max-width:920px; margin:0 auto; background:#fff;
+          border:2px solid #16181D; border-radius:14px; padding:2rem;
+          box-shadow:6px 6px 0 #D9730D; }
+  h1 { font-size:1.6rem; margin:0; color:#16181D; }
+  h1 span { color:#D9730D; }
+  h2 { font-size:1.05rem; text-transform:uppercase; letter-spacing:.04em;
+       color:#D9730D; border-bottom:2px solid #D9730D; padding-bottom:.3rem; margin-top:2rem; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:.8rem 1.5rem; margin-top:.8rem; }
+  label { display:block; font-size:.78rem; text-transform:uppercase; color:#565248; font-weight:700; margin-bottom:.2rem; }
+  input, textarea, select { width:100%; padding:.5rem .6rem; border:1px solid #c9c2b2;
+          border-radius:8px; font:inherit; background:#FDFBF7; }
+  input:focus, textarea:focus { outline:2px solid #D9730D; border-color:#D9730D; }
+  table { width:100%; border-collapse:collapse; margin-top:.6rem; font-size:.92rem; }
+  th { text-align:left; font-size:.75rem; text-transform:uppercase; letter-spacing:.03em;
+       color:#565248; border-bottom:2px solid #16181D; padding:.4rem .4rem; }
+  td { padding:.45rem .4rem; border-bottom:1px solid #e8e2d4; vertical-align:middle; }
+  .tech { display:flex; gap:1rem; margin-top:.8rem; flex-wrap:wrap; }
+  .tech label { display:flex; gap:.5rem; align-items:flex-start; flex:1; min-width:280px;
+                border:2px solid #16181D; border-radius:12px; padding:.9rem; cursor:pointer;
+                background:#fff; font-size:.8rem; text-transform:none; color:#343638; font-weight:400; }
+  .tech input { width:auto; margin-top:.2rem; }
+  .tech b { display:block; font-size:1rem; color:#16181D; }
+  .del { color:#B45F0A; cursor:pointer; font-weight:700; border:0; background:none; font-size:1rem; }
+  .num { text-align:right; }
+  .num input { text-align:right; }
+  tr.optline input { color:#8b8574; }
+  tr.optline td { color:#8b8574; }
+  .opt { font-size:.72rem; text-transform:uppercase; color:#B45F0A; font-weight:700; white-space:nowrap; }
+  .total { background:#16181D; color:#F5F1E8; border-radius:12px; padding:1.2rem 1.5rem;
+           display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; align-items:center; margin-top:1rem; }
+  .total .big { font-size:1.4rem; font-weight:800; color:#fff; }
+  .total .big em { color:#D9730D; font-style:normal; }
+  .muted { color:#565248; font-size:.85rem; }
+  .promo { border:2px dashed #D9730D; border-radius:12px; padding:.9rem 1rem; margin-top:1rem;
+           background:color-mix(in srgb, #D9730D 7%, #fff); }
+  .promo label { display:flex; gap:.6rem; align-items:flex-start; text-transform:none; font-size:.9rem; color:#343638; font-weight:600; }
+  .foot { margin-top:2rem; font-size:.8rem; color:#565248; border-top:2px solid #16181D; padding-top:1rem; }
+  .actions { display:flex; gap:.8rem; justify-content:flex-end; margin-top:1.5rem; flex-wrap:wrap; }
+  .btn { background:#16181D; color:#fff; border:2px solid #16181D; border-radius:10px;
+         padding:.55rem 1.2rem; font-weight:700; cursor:pointer; font-size:.9rem; }
+  .btn.alt { background:#fff; color:#16181D; }
+  .btn.warn { background:#fff; color:#B45F0A; border-color:#B45F0A; }
+  .colors { display:flex; gap:.8rem; align-items:end; flex-wrap:wrap; margin-top:.6rem; }
+  .colors .c label { text-transform:none; font-size:.7rem; }
+  .colors .c input[type=color] { width:3.4rem; height:2.2rem; padding:.15rem; }
+  .swatch { border:1px solid #c9c2b2; border-radius:10px; padding:.6rem .9rem; margin-top:.6rem; font-size:.85rem; }
+  .swatch b { padding:.1rem .5rem; border-radius:6px; margin-right:.3rem; }
+  .croquis { display:flex; gap:.8rem; flex-wrap:wrap; margin-top:.6rem; }
+  .croquis img { width:110px; height:110px; object-fit:cover; border:1px solid #c9c2b2; border-radius:10px; }
+  .saved { list-style:none; padding:0; margin:.6rem 0 0; }
+  .saved li { display:flex; justify-content:space-between; gap:.5rem; align-items:center;
+              padding:.4rem .6rem; border-bottom:1px solid #e8e2d4; font-size:.9rem; }
+  .saved button { border:0; background:none; cursor:pointer; color:#B45F0A; font-weight:700; }
+  .note { font-size:.8rem; color:#565248; background:color-mix(in srgb, #D9730D 6%, #fff);
+          border-left:4px solid #D9730D; padding:.6rem .9rem; border-radius:0 8px 8px 0; margin-top:1rem; }
+  #particulieres { min-height:5.5rem; line-height:1.45; }
+  @media print { body { background:#fff; padding:0; } .wrap { box-shadow:none; border-width:1px; }
+    .actions, .addrow, .del, .outil-only, .saved, .note { display:none !important; }
+    input, textarea { border:0; background:#fff; } }
+</style>
+</head>
+<body>
+<div class="wrap outil-only" style="margin-bottom:1rem; padding:1rem 1.5rem;">
+  <b>Outil interne</b> — les devis sont enregistrés dans ce navigateur (localStorage).
+  <button class="btn" style="float:right" onclick="saveDevis()">💾 Enregistrer ce devis</button>
+  <ul class="saved" id="saved"></ul>
+</div>
+
+<div class="wrap" id="devis">
+  <h1>Devis — <span>Embase</span>64</h1>
+  <p class="muted">Création de sites internet, applications web et hébergement — Balazé (35) · contact@embase64.fr · 06 88 67 69 46 · www.embase64.fr</p>
+
+  <h2>Client &amp; projet</h2>
+  <div class="grid">
+    <div><label>Client</label><input id="client" placeholder="Entreprise, nom commercial"></div>
+    <div><label>Interlocuteur</label><input id="contact" placeholder="Nom, prénom"></div>
+    <div><label>Date du devis</label><input id="date" type="date"></div>
+    <div><label>Validité</label><input value="30 jours" readonly></div>
+    <div style="grid-column:1 / -1"><label>Objectif du site (une ligne)</label>
+      <input id="objectif" placeholder="Ex. : montrer les formules et faire sonner le téléphone"></div>
+  </div>
+
+  <h2>Couleurs du client (s'il a un logo)</h2>
+  <div class="colors">
+    <div class="c"><label>Accent</label><input type="color" id="col-accent" value="#D9730D" oninput="palette()"></div>
+    <div class="c"><label>Foncé</label><input type="color" id="col-dark" value="#B45F0A" oninput="palette()"></div>
+    <div class="c"><label>Texte</label><input type="color" id="col-ink" value="#16181D" oninput="palette()"></div>
+    <div class="c"><label>Fond</label><input type="color" id="col-bg" value="#FFFFFF" oninput="palette()"></div>
+    <div class="c"><label>Secondaire</label><input type="color" id="col-muted" value="#565248" oninput="palette()"></div>
+    <div><label>&nbsp;</label><button class="btn alt" onclick="applyPalette()">Habiller le devis avec</button>
+         <button class="btn warn" onclick="resetPalette()">Retour Embase64</button></div>
+  </div>
+  <div class="swatch" id="swatch"></div>
+  <p class="note">Conserve les couleurs du client : elles resserviront pour le site (variables :root du thème) et rendent le devis parlant en réunion. Le bouton « Habiller » applique la palette à ce devis uniquement.</p>
+
+  <h2>Croquis et maquettes (photos prises en réunion)</h2>
+  <input type="file" id="croquis-input" accept="image/*" multiple onchange="addCroquis(this)">
+  <p class="muted">Photo du papier, du logo, de l'enseigne… Les images restent dans ce navigateur (aucun envoi) et sortent à l'impression.</p>
+  <div class="croquis" id="croquis"></div>
+
+  <h2>Choix technique</h2>
+  <div class="tech">
+    <label><input type="radio" name="tech" value="builder" checked onchange="render()">
+      <span><b>Site vitrine statique (builder Embase64)</b>
+      Rapide à livrer, très rapide à charger, aucune mise à jour technique.
+      Modifications de contenu : incluses dans la maintenance (2 par an). Idéal si la carte change peu.</span></label>
+    <label><input type="radio" name="tech" value="symfony" onchange="render()">
+      <span><b>Site dynamique avec administration (Symfony)</b>
+      Le client met à jour lui-même plats, prix et photos depuis une interface.
+      Plus riche, maintenance plus technique, idéal si le contenu change souvent.</span></label>
+  </div>
+
+  <h2>Fonctionnalités retenues</h2>
+  <table id="feats">
+    <thead><tr>
+      <th style="width:2.2rem"></th><th>Fonctionnalité</th><th style="width:5.5rem">Prix € HT</th>
+      <th style="width:4.2rem">Temps (j)</th><th style="width:2rem"></th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <button class="btn alt addrow" onclick="addRow()">+ Ajouter une fonctionnalité</button>
+  <p class="note outil-only">Sur une ligne ajoutée : décochez la case pour la transformer en <b>option payante</b> — elle reste visible sur le devis (marquée « option payante ») mais sort du total. Idéal pour les options du type shooting photo ou déclinaison identité.</p>
+
+  <div class="promo">
+    <label><input type="checkbox" id="parrain" onchange="updateTotals()">
+      <span><b>Prix parrainage fondateur.</b> Le site est offert / à prix réduit contre :
+      témoignage écrit, avis Google à la livraison, autorisation de citer la réalisation sur embase64.fr
+      (avec lien). La valeur du travail reste affichée en prix barré.</span></label>
+  </div>
+
+  <div class="total">
+    <div><div class="muted" style="color:#c9c2b2">Total des fonctionnalités cochées</div>
+      <div class="big" id="total"></div>
+      <div class="muted" id="barre" style="color:#c9c2b2"></div>
+      <div class="muted" id="opts" style="color:#c9c2b2"></div></div>
+    <div><div class="muted" style="color:#c9c2b2">Temps de réalisation estimé</div>
+      <div class="big"><em id="jours"></em></div>
+      <div class="muted" style="color:#c9c2b2" id="delai"></div></div>
+  </div>
+
+  <h2>Hébergement &amp; maintenance (mensuel)</h2>
+  <table>
+    <thead><tr><th style="width:2.2rem"></th><th>Formule</th><th style="width:5.5rem">€ HT / mois</th></tr></thead>
+    <tbody>
+      <tr><td><input type="radio" name="maint" checked></td>
+        <td><b>Statique</b> — hébergement en Bretagne, sauvegardes, mises à jour, 2 modifications de contenu par an</td><td class="num"><b>55</b></td></tr>
+      <tr><td><input type="radio" name="maint"></td>
+        <td><b>Dynamique</b> — idem + mises à jour applicatives et sécurité du site dynamique</td><td class="num"><b>79</b></td></tr>
+    </tbody>
+  </table>
+  <p class="muted">Engagement 12 mois. Domaine créé au nom du client (12 €/an environ).
+  Données hébergées en France, RGPD dès la conception, sauvegardes documentées.</p>
+
+  <h2>Conditions particulières</h2>
+  <textarea id="particulieres" placeholder="Contreparties, offres gracieuses, conditions négociées… (imprimé sur le devis)"></textarea>
+  <p class="note outil-only"><button class="btn alt" onclick="fillParrainage()">Pré-remplir le bloc parrainage</button> — insère les conditions d'accord de partenariat (avis Google, référence portfolio, évolutions payantes, hébergement offert 12 mois).</p>
+
+  <div class="foot">
+    <p><b>Conditions.</b> Devis valable 30 jours. Acompte 30 % à la commande, solde à la mise en ligne.
+    Toute fonctionnalité non cochée ou ajoutée en cours de projet fait l'objet d'un avenant écrit.
+    Le client reste propriétaire de son domaine, de son contenu et de ses accès (restitués documentés). Prestations régies par les conditions générales de services en vigueur sur embase64.fr. Assurance RC professionnelle : Hiscox, contrat n° HSXIN320094928A (RC Pro 50 000 €, franchise 0 €). TVA non applicable, art. 293 B du CGI.</p>
+    <div class="grid">
+      <div><label>Signature client</label><textarea rows="2"></textarea></div>
+      <div><label>Signature Embase64 — Basile Malin</label><textarea rows="2"></textarea></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" onclick="saveDevis()">💾 Enregistrer</button>
+    <button class="btn" onclick="window.print()">Imprimer / PDF</button>
+  </div>
+</div>
+
+<script>
+const CATALOG = {
+  builder: [
+    ["Accueil + présentation de l'activité", 600, 2],
+    ["Page carte / formules (avec prix)", 120, 0.5],
+    ["Galerie des réalisations", 120, 0.5],
+    ["Carrousel photos en page d'accueil", 120, 0.5],
+    ["Formulaire de contact / demande de devis", 90, 0.25],
+    ["Fiche Google Business + référencement local (SEO/GEO)", 150, 0.5],
+    ["Mentions légales, politique de confidentialité (RGPD)", 60, 0.25],
+    ["Menu de fêtes éphémère (ex. Noël), mis à jour 1×/an", 80, 0.25],
+  ],
+  symfony: [
+    ["Fondations applicatives (structure, authentification, CI)", 450, 3],
+    ["Gestion des plats et des prix (administration)", 550, 3],
+    ["Gestion des photos : 3 tailles, conversion WebP (brique maison)", 250, 1],
+    ["Catalogue public : plats, formules, menus de fêtes", 400, 2],
+    ["Demandes de devis : formulaire + notification e-mail", 200, 1],
+    ["Fiche Google Business + référencement local (SEO/GEO)", 150, 0.5],
+    ["Tests automatisés + badge CI sur le dépôt", 300, 1.5],
+    ["Mise en production : hébergement, sauvegardes, HTTPS", 150, 0.5],
+  ],
+};
+let extra = [];
+let croquis = [];   // dataURL, session en cours uniquement
+const EMB = { accent:"#D9730D", dark:"#B45F0A", ink:"#16181D", bg:"#F5F1E8", muted:"#565248", border:"#16181D" };
+
+function tech() { return document.querySelector('input[name=tech]:checked').value; }
+function addRow() { extra.push({ name:"", prix:0, jours:0, checked:true }); render(); }
+function fillParrainage() {
+  document.getElementById("particulieres").value =
+"PRESTATION OFFERTE (accord de partenariat) : cette prestation est réalisée à titre gracieux en échange de :\n" +
+"1. un avis Google sincère sur la fiche Embase64, à la mise en ligne du site ;\n" +
+"2. l'autorisation de citer la réalisation comme référence (capture et lien dans le portfolio Embase64) ;\n" +
+"3. la priorité sur les évolutions : tout besoin supplémentaire fait l'objet d'un devis ou d'un avenant payant.\n\n" +
+"Le montant du devis reste la valeur de référence de la prestation : si le site apporte de la clientèle à l'entreprise, " +
+"une régularisation (totale ou partielle) au montant ci-dessus sera bienvenue et négociée en confiance. " +
+"Sans accord écrit contraire, aucun paiement n'est exigé pour la prestation de base.\n\n" +
+"Hébergement sur les serveurs Embase64 offert pendant 12 mois à compter de la mise en ligne ; " +
+"au-delà, le contrat de maintenance s'applique.";
+}
+function addCroquis(inp) {
+  [...inp.files].forEach(f => {
+    const rd = new FileReader();
+    rd.onload = e => { croquis.push(e.target.result); renderCroquis(); };
+    rd.readAsDataURL(f);
+  });
+  inp.value = "";
+}
+function renderCroquis() {
+  document.getElementById("croquis").innerHTML = croquis.map((c,i) =>
+    `<div><img src="${c}" alt="croquis ${i+1}"><br><button class="del" onclick="croquis.splice(${i},1);renderCroquis()">✕</button></div>`).join("");
+}
+function palette() {
+  const p = { accent:val("col-accent"), dark:val("col-dark"), ink:val("col-ink"),
+              bg:val("col-bg"), muted:val("col-muted") };
+  document.getElementById("swatch").innerHTML =
+    `<b style="background:${p.accent};color:#fff">${p.accent}</b>` +
+    `<b style="background:${p.dark};color:#fff">${p.dark}</b>` +
+    `<b style="background:${p.ink};color:#fff">${p.ink}</b>` +
+    `<b style="background:${p.bg};color:${p.ink};border:1px solid #ccc">${p.bg}</b>` +
+    `<b style="background:${p.muted};color:#fff">${p.muted}</b>`;
+}
+function val(id) { return document.getElementById(id).value; }
+function applyPalette() {
+  const r = document.documentElement.style, w = document.getElementById("devis").style;
+  r.setProperty("--acc", val("col-accent"));
+  w.boxShadow = "6px 6px 0 " + val("col-accent");
+  document.querySelectorAll("h2, .total .big em, .promo, h1 span").forEach(e => {});
+  document.querySelectorAll("h2").forEach(e => { e.style.color = val("col-accent"); e.style.borderColor = val("col-accent"); });
+  document.querySelectorAll("h1 span").forEach(e => e.style.color = val("col-accent"));
+}
+function resetPalette() {
+  document.querySelectorAll("h2").forEach(e => { e.style.color = ""; e.style.borderColor = ""; });
+  document.querySelectorAll("h1 span").forEach(e => e.style.color = "");
+  document.getElementById("devis").style.boxShadow = "";
+}
+function render() {
+  const t = tech();
+  const rows = CATALOG[t].map((f,i)=>({ id:"c"+i, name:f[0], prix:f[1], jours:f[2], checked: t==="builder" ? i<3 : i<5 }));
+  extra.forEach((e,i)=>rows.push({ id:"e"+i, extra:true, ...e }));
+  document.getElementById("tbody").innerHTML = rows.map(r=>{
+    const i = r.id.slice(1);
+    return `<tr class="feat${r.extra && r.checked===false ? " optline" : ""}">
+    <td>${r.extra
+      ? `<input type="checkbox" ${r.checked!==false?"checked":""} onchange="extra[${i}].checked=this.checked;render()">`
+      : `<input type="checkbox" data-id="${r.id}" ${r.checked?"checked":""} onchange="updateTotals();autotime()">`}</td>
+    <td>${r.extra
+      ? `<input value="${(r.name||"").replace(/"/g,"&quot;")}" placeholder="Nouvelle fonctionnalité" oninput="extra[${i}].name=this.value">` +
+        (r.checked===false ? ` <span class="opt">(option payante)</span>` : "")
+      : r.name}</td>
+    <td class="num">${r.extra?`<input type="number" step="10" value="${r.prix}" oninput="extra[${i}].prix=+this.value;updateTotals()">`:`${r.prix}`}</td>
+    <td class="num">${r.extra?`<input type="number" step="0.25" value="${r.jours}" oninput="extra[${i}].jours=+this.value;updateTotals()">`
+      :`<input type="number" step="0.25" value="${r.jours}" oninput="CATALOG['${t}'][${i}][2]=+this.value;updateTotals()">`}</td>
+    <td>${r.extra?`<button class="del" onclick="extra.splice(${i},1);render()">✕</button>`:""}</td>
+  </tr>`;}).join("");
+  updateTotals();
+}
+function updateTotals() {
+  const t = tech(), tb = document.getElementById("tbody");
+  let total = 0, jours = 0, optsPrix = 0;
+  CATALOG[t].forEach((f,i)=>{
+    const cb = tb.querySelector(`input[type=checkbox][data-id="c${i}"]`);
+    if (cb && cb.checked) { total += f[1]; jours += f[2]; }
+  });
+  extra.forEach(e => {
+    if (e.checked !== false) { total += e.prix; jours += e.jours; }
+    else { optsPrix += e.prix; }
+  });
+  const parrain = document.getElementById("parrain").checked;
+  document.getElementById("total").textContent = parrain ? "0 € HT (parrainage)" : total.toLocaleString("fr-FR") + " € HT";
+  document.getElementById("barre").textContent = parrain ? "Valeur du travail : " + total.toLocaleString("fr-FR") + " € HT" : "";
+  document.getElementById("opts").textContent = optsPrix > 0 ? "Options payantes non incluses : " + optsPrix.toLocaleString("fr-FR") + " € HT" : "";
+  document.getElementById("jours").textContent = (Math.round(jours*4)/4).toLocaleString("fr-FR") + " jour(s)";
+  document.getElementById("delai").textContent = jours > 0 ? "soit ~" + Math.max(1, Math.ceil(jours/2)) + " semaine(s) de travail" : "";
+}
+function autotime() {}
+function collect() {
+  return {
+    client: val("client"), contact: val("contact"), date: val("date"),
+    objectif: val("objectif"), tech: tech(), parrain: document.getElementById("parrain").checked,
+    particulieres: val("particulieres"),
+    colors: { accent: val("col-accent"), dark: val("col-dark"), ink: val("col-ink"), bg: val("col-bg"), muted: val("col-muted") },
+    extra: extra, catalogTemps: CATALOG,
+    maint: document.querySelector('input[name=maint]:checked').parentElement.parentElement.rowIndex
+  };
+}
+function saveDevis() {
+  if (!val("client")) { alert("Donne au moins le nom du client."); return; }
+  const all = JSON.parse(localStorage.getItem("embase64-devis") || "{}");
+  all[val("client") + " — " + val("date")] = collect();
+  localStorage.setItem("embase64-devis", JSON.stringify(all));
+  listSaved();
+}
+function listSaved() {
+  const all = JSON.parse(localStorage.getItem("embase64-devis") || "{}");
+  document.getElementById("saved").innerHTML = Object.keys(all).map(k =>
+    `<li><span>${k}</span><span><button onclick="loadDevis('${k.replace(/'/g,"\\'")}')">ouvrir</button>
+     <button onclick="delDevis('${k.replace(/'/g,"\\'")}')">suppr.</button></span></li>`).join("")
+    || `<li><span class="muted">Aucun devis enregistré pour l'instant.</span></li>`;
+}
+function loadDevis(k) {
+  const all = JSON.parse(localStorage.getItem("embase64-devis") || "{}");
+  const d = all[k]; if (!d) return;
+  document.getElementById("client").value = d.client;
+  document.getElementById("contact").value = d.contact;
+  document.getElementById("date").value = d.date;
+  document.getElementById("objectif").value = d.objectif || "";
+  document.querySelector(`input[name=tech][value=${d.tech}]`).checked = true;
+  document.getElementById("parrain").checked = d.parrain;
+  document.getElementById("particulieres").value = d.particulieres || "";
+  for (const [kk,vv] of Object.entries(d.colors)) document.getElementById("col-"+kk).value = vv;
+  extra = (d.extra || []).map(e => ({ checked:true, ...e }));
+  const ms = document.querySelectorAll('input[name=maint]');
+  if (d.maint && ms[d.maint-2]) ms[d.maint-2].checked = true;
+  render(); palette();
+}
+function delDevis(k) {
+  const all = JSON.parse(localStorage.getItem("embase64-devis") || "{}");
+  delete all[k]; localStorage.setItem("embase64-devis", JSON.stringify(all)); listSaved();
+}
+document.getElementById("date").valueAsDate = new Date();
+render(); palette(); listSaved();
+</script>
+</body>
+</html>

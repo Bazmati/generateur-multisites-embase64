@@ -1,0 +1,16 @@
+[
+  {
+    "author": "Client test",
+    "rating": 5,
+    "date": "2026-12-15",
+    "text": "Des bouchées magnifiques, tout le monde en a parlé après la fête. Livraison impeccable.",
+    "source": "manuel"
+  },
+  {
+    "author": "Client test 2",
+    "rating": 4,
+    "date": "2026-12-10",
+    "text": "Très bon rapport qualité-prix, commande facile. Je recommande pour les apéritifs.",
+    "source": "manuel"
+  }
+]

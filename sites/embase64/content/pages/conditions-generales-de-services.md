@@ -13,7 +13,7 @@ Tout devis est **gratuit, détaillé poste par poste, et valable 30 jours**. La 
 
 ## 3. Prix et paiement
 
-Les prix sont exprimés **en euros hors taxes**. La TVA n'est pas applicable, conformément à l'article 293 B du CGI (franchise en base des micro-entreprises). Sauf mention contraire au devis : paiement à la livraison pour les prestations forfaitaires, mensuellement à terme échu pour les forfaits récurrents. En cas de retard de paiement, pénalité égale à **trois fois le taux d'intérêt légal**, exigible après une mise en demeure écrite restée sans effet pendant 30 jours, assortie d'une indemnité forfaitaire de recouvrement de 40 € (art. L. 441-10 et D. 441-5 du code de commerce).
+Les prix sont exprimés **en euros hors taxes**. La TVA n'est pas applicable, conformément à l'article 293 B du CGI (franchise en base des micro-entreprises). Sauf mention contraire au devis : paiement à la livraison pour les prestations forfaitaires, mensuellement à terme échu pour les forfaits récurrents. En cas de retard de paiement, pénalité au **taux minimal en vigueur entre professionnels** (taux de référence semestriel fixé par la Banque de France, art. L441-10 c. com.), exigible après une mise en demeure écrite restée sans effet pendant 30 jours, assortie d'une indemnité forfaitaire de recouvrement de 40 € (art. L. 441-10 et D. 441-5 du code de commerce).
 
 ## 4. Délais et livraison
 
@@ -37,7 +37,7 @@ L'hébergement sur les serveurs d'Embase64 (France) est réservé aux sites et a
 
 ## 9. Usage de l'intelligence artificielle {.dark}
 
-Les outils d'IA peuvent être employés comme assistance au développement (qualité, mise en forme, relecture). Les **données sensibles du client ne sont jamais transmises** à un service d'IA distant sans son accord écrit préalable ; l'option « IA 100 % locale » est disponible au devis. Le client reste informé, sur demande, des usages d'IA touchant son projet. [À VALIDER : périmètre exact voulu par Basile]
+Les outils d'IA peuvent être employés comme assistance au développement (qualité, mise en forme, relecture). Les **données sensibles du client ne sont jamais transmises** à un service d'IA distant sans son accord écrit préalable ; l'option « IA 100 % locale » est disponible au devis. Le client reste informé, sur demande, des usages d'IA touchant son projet.
 
 ## 10. Maintenance et support
 
@@ -53,4 +53,4 @@ En cas de manquement grave non réparé sous 30 jours après mise en demeure éc
 
 ## 13. Droit applicable et litiges
 
-Droit français. Tout litige fait d'abord l'objet d'une recherche de solution amiable. À défaut d'accord dans les 60 jours, le litige est porté devant les tribunaux français compétents selon les règles de droit commun.
+Droit français. Tout litige fait d'abord l'objet d'une recherche de solution amiable. À défaut d'accord dans les 60 jours, le litige est porté devant le **tribunal de commerce de Rennes**, à l'exclusion de toute autre juridiction.

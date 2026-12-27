@@ -20,7 +20,7 @@
  *       quand le site n'a pas la sienne. Variante possible :
  *       'theme' => ['css' => 'x.css'] -> themes/x.css.
  *    Retouches légères d'un site : sites/<nom>/assets/css/*.css, liées
- *    APRÈS la feuille de base (surcharge en cascade).
+ *       APRÈS la feuille de base (surcharge en cascade).
  *    NB : assets/style/ est ignoré par process_assets (aucune copie
  *    parasite dans dist/).
  *
@@ -28,6 +28,19 @@
  *      php build.php                  tous les sites
  *      php build.php blog            un seul site
  *      php build.php embase64
+ *
+ *  NOUVEAUTÉS v2.5 (18/12/2026, SEO local / GEO) :
+ *    - org_jsonld(config) : schéma d'entité (LocalBusiness, ProfessionalService,
+ *      Organization...) calculé depuis config.php et posé dans le <head> de
+ *      TOUTES les pages via le mécanisme $config['jsonld'] de layout() :
+ *      index, articles, pages, listes, 404, mentions légales. Jusqu'ici le
+ *      bloc n'était émis que sur la page d'accueil, dans le corps.
+ *    - areaServed : les villes de 'area_served' deviennent des objets
+ *      {'@type':'City','name':...} (exploitables par les moteurs et les IA),
+ *      l'email n'est plus préfixé mailto:, @id unique <site>/#entreprise.
+ *    - Avis (v2.4) : aggregateRating + review sont FUSIONNÉS dans le schéma
+ *      d'entité -> un seul bloc JSON-LD LocalBusiness sur l'accueil, fini
+ *      le double bloc concurrent.
  *
  *  NOUVEAUTÉS v2 (décembre 2026, retour de test terrain) :
  *    - Logo : carré dans la nav (60×60) et dans le footer (72×72, plus gros)
@@ -85,6 +98,24 @@
  *      de base (marque en zone 1, tous les liens en zone 2, burger en
  *      zone 3) -> le burger mobile standard fonctionne tel quel.
  *      Sans la clé nav_layout : comportement 3 zones actuel inchangé.
+ *    - Hero carrousel : 'hero' => ['slides' => [...]] — l'animation
+ *      (fondu + Ken Burns, CSS pur) n'est émise qu'à partir de 2 slides ;
+ *      une slide unique = fond statique, aucun <style> embarqué.
+ *
+ *  NOUVEAUTÉS v2.4 (17/12/2026, brique avis Google) :
+ *    - content/reviews.json par site, alimenté par import-reviews.php
+ *      (script séparé qui interroge l'API Places à la demande : le build
+ *      reste offline/déterministe). L'API Google ne sert que 5 avis :
+ *      le script FUSIONNE sans perdre les saisies manuelles du fichier.
+ *    - Accueil : les 3 derniers avis en cards + le reste repliable
+ *      dans un <details> natif (zéro JS) + JSON-LD LocalBusiness /
+ *      AggregateRating / Review (étoiles dans les résultats Google).
+ *      Aucun widget tiers chargé chez le visiteur : cohérent avec le
+ *      « Aucun traceur » du footer.
+ *    - Footer, TOUTES les pages : lien « Laisser un avis Google » dès que
+ *      la config fournit 'review_url' (sortant, rel=noopener, zéro JS).
+ *    - 'host_name' optionnel dans les mentions légales : fallback sur
+ *      l'auteur, plus de warning pour un site qui n'a pas la clé.
  *
  *  CONVENTION IMAGES : dans les .md, référencer TOUJOURS le nom
  *  d'origine (assets/atelier.jpg) : la conversion .webp et la
@@ -559,6 +590,14 @@ function layout(string $title, string $description, string $body, array $config,
             . htmlspecialchars($config['cta']['label'] ?? 'Contact') . '</a>';
     }
 
+    // Lien « Laisser un avis » (brique avis v2.4) : présent sur TOUTES les
+    // pages (footer) dès que la config fournit 'review_url'. Sortant,
+    // rel=noopener, zéro JS tiers — cohérent avec le zéro traceur.
+    $review_link = !empty($config['review_url'])
+        ? '<p class="foot-review"><a rel="noopener" href="'
+          . htmlspecialchars($config['review_url']) . '">★★★★★ Laisser un avis Google</a></p>'
+        : '';
+
     // Bouton burger (mobile uniquement, masqué en CSS au-delà de 800px) :
     // deux SVG inline — hamburger (ouvert) et croix (fermé) — pilotés par
     // aria-expanded, le JS du layout fait la bascule. Zéro dépendance.
@@ -599,6 +638,8 @@ function layout(string $title, string $description, string $body, array $config,
     }
 
     // Données structurées optionnelles (JSON-LD) fournies par config.php
+    // [v2.5] : build_site y dépose le schéma d'entité org_jsonld(config)
+    // -> le bloc est émis dans le <head> de TOUTES les pages.
     $jsonld = !empty($config['jsonld'])
         ? '<script type="application/ld+json">'
           . json_encode($config['jsonld'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
@@ -695,6 +736,7 @@ $legal_nav            </nav>
             <div class="foot-col">
                 <h3>Parlons-en</h3>
                 <p class="foot-mail"><a href="mailto:{$config['email']}">{$config['email']}</a><br>{$phone} — lun.–ven. 9 h–18 h<br>Réponse sous 24 h ouvrées</p>
+                {$review_link}
                 $cta
             </div>
         </div>
@@ -825,6 +867,48 @@ function crumbs_jsonld(array $items, string $siteUrl): string
         '@type' => 'BreadcrumbList',
         'itemListElement' => $list,
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+}
+
+/* ---- JSON-LD entité (v2.5) -------------------------------------
+   Schéma LocalBusiness / ProfessionalService / Organization calculé
+   depuis config.php, déposé dans $config['jsonld'] par build_site :
+   layout() l'émet dans le <head> de TOUTES les pages (index, articles,
+   pages, listes, 404, mentions légales). Chaque site décrit ainsi
+   lui-même partout — moteur de recherche ET IA (GEO).
+   Clés absentes de config.php = omises. area_served (liste de villes)
+   devient des objets City. Les avis (reviews.json) sont fusionnés par
+   l'index dans ce même schéma -> un seul bloc, jamais de doublon. */
+function org_jsonld(array $CONFIG): array
+{
+    $jsonld = [
+        '@context'    => 'https://schema.org',
+        '@type'       => $CONFIG['schema_type'] ?? 'Organization',
+        '@id'         => $CONFIG['site_url'] . '/#entreprise',
+        'name'        => $CONFIG['site_name'],
+        'url'         => $CONFIG['site_url'] . '/',
+        'email'       => $CONFIG['email'],
+        'description' => $CONFIG['description'],
+    ];
+    $geo_keys = [
+        'telephone'    => $CONFIG['telephone'] ?? null,
+        'foundingDate' => $CONFIG['founded'] ?? null,
+        'priceRange'   => $CONFIG['price_range'] ?? null,
+        'address'      => $CONFIG['address'] ?? null,
+        'founder'      => isset($CONFIG['author'])
+            ? ['@type' => 'Person', 'name' => $CONFIG['author']] : null,
+        'sameAs'       => $CONFIG['same_as'] ?? null,
+    ];
+    foreach ($geo_keys as $k => $v) {
+        if ($v !== null) { $jsonld[$k] = $v; }
+    }
+    // areaServed : ['Vitré', ...] -> [{'@type':'City','name':'Vitré'}, ...]
+    if (!empty($CONFIG['area_served'])) {
+        $jsonld['areaServed'] = array_map(
+            fn($v) => is_array($v) ? $v : ['@type' => 'City', 'name' => $v],
+            (array) $CONFIG['area_served']
+        );
+    }
+    return $jsonld;
 }
 
 // --------------------------- BUILD D'UN SITE ----------------------
@@ -978,6 +1062,11 @@ function build_site(string $name, string $siteDir): int
     // (un site vitrine sans article ne génère pas de feed.xml).
     $CONFIG['has_feed'] = $articles !== [];
 
+    // [v2.5] Schéma d'entité JSON-LD : calculé une fois, émis dans le
+    // <head> de TOUTES les pages par layout(). Les avis de l'accueil
+    // y sont fusionnés plus bas -> un seul bloc LocalBusiness.
+    $CONFIG['jsonld'] = org_jsonld($CONFIG);
+
     // Regroupement catégories / tags (articles uniquement)
     $categories = []; $allTags = [];
     foreach ($articles as $a) {
@@ -1061,6 +1150,42 @@ function build_site(string $name, string $siteDir): int
                 '', $iconOnLight, $iconOnDark)
             . '</article>';
 
+        /* ---- Brique avis Google (v2.4) : content/reviews.json, statique pur.
+           3 derniers en cards + le reste dans un <details> natif (zéro JS),
+           + JSON-LD Review/AggregateRating (étoiles dans Google) [v2.5 :
+           fusionnés dans le schéma d'entité, plus de bloc séparé].
+           Alimentation : import-reviews.php (API Places, 5 avis max,
+           fusion sans perte) + saisies manuelles dans le même fichier. */
+        $reviews = is_file($CONFIG['content_dir'] . '/reviews.json')
+            ? (json_decode((string) file_get_contents($CONFIG['content_dir'] . '/reviews.json'), true) ?: [])
+            : [];
+        $reviews_html = '';
+        if ($reviews !== []) {
+            $star = fn(int $n): string => str_repeat('★', $n) . str_repeat('☆', 5 - $n);
+            // Card avis : citation tronquée à 300 caractères, note en étoiles,
+            // auteur et date FR. Clés défensives (?? ...) : un avis importé à la
+            // main sans champ ne casse pas le build.
+            $card = fn(array $r): string => '<figure class="review">'
+                . '<blockquote><p>' . htmlspecialchars(mb_substr($r['text'] ?? '', 0, 300))
+                . (mb_strlen($r['text'] ?? '') > 300 ? '…' : '') . '</p></blockquote>'
+                . '<figcaption>' . $star((int) ($r['rating'] ?? 5)) . ' — '
+                . htmlspecialchars($r['author'] ?? 'Client Google') . ', '
+                . htmlspecialchars(date('d/m/Y', strtotime($r['date'] ?? 'now'))) . '</figcaption>'
+                . '</figure>';
+            $top = array_slice($reviews, 0, 3);
+            $rest = array_slice($reviews, 3);
+            $reviews_html = '<section class="reviews"><h2>Ils goûtent, ils en parlent</h2>'
+                . '<div class="reviews-grid">' . implode('', array_map($card, $top)) . '</div>';
+            if ($rest !== []) {
+                $reviews_html .= '<details class="reviews-more"><summary>Les ' . count($rest)
+                    . ' autres avis</summary><div class="reviews-grid">'
+                    . implode('', array_map($card, $rest)) . '</div></details>';
+            }
+            $reviews_html .= '<p class="reviews-cta"><a rel="noopener" href="'
+                . htmlspecialchars($CONFIG['review_url'] ?? '#') . '">Laisser un avis Google</a></p>'
+                . '</section>';
+        }
+
         // Bande héro pleine largeur (optionnelle, config 'hero') :
         //   'hero' => [
         //     'title_html' => 'La base de votre <span>numérique</span>',  // span = cuivre
@@ -1092,9 +1217,10 @@ function build_site(string $name, string $siteDir): int
                 $fade = min(15, (int) round(100 / $n / 4)); // % de fondu
                 $on = round(100 / $n, 2);                   // fenêtre visible
                 // Animation UNIQUEMENT à partir de 2 slides : avec une
-                // seule image, les keyframes font un cycle opacity 1 -> 0
-                // (image invisible en fin de cycle). Une slide = fond
-                // statique, aucun <style> embarqué.
+                // seule image, les keyframes feraient un cycle opacity 1 -> 0
+                // (image invisible en fin de cycle) et le <style> injecté
+                // dans le body écraserait toute règle du site. Une slide =
+                // fond statique, aucun style embarqué.
                 $heroSlidesStyle = $n > 1 ? ('<style>'
                     . '.hero-band.has-slides .hero-slide { animation:heroSlide ' . $total . 's linear infinite; }'
                     . '@keyframes heroSlide { 0% { opacity:1; transform:scale(1); }'
@@ -1140,40 +1266,29 @@ function build_site(string $name, string $siteDir): int
                 . '<span id="contenu"></span>';
         }
 
-        $jsonld = [
-            '@context' => 'https://schema.org',
-            '@type' => $CONFIG['schema_type'] ?? 'Organization',
-            'name' => $CONFIG['site_name'],
-            'url' => $CONFIG['site_url'] . '/',
-            'email' => 'mailto:' . $CONFIG['email'],
-            'description' => $CONFIG['description'],
-        ];
-        /* ---- GEO : les IA (ChatGPT, Perplexity, Gemini) citent d'autant
-           mieux l'entreprise que les faits sont denses et structurés.
-           Chaque clé est optionnelle dans config.php : absente = omise.
-           NB : sameAs ne doit PAS contenir les liens internes du site mais
-           les profils externes (LinkedIn, GitHub, dépôts publics...). */
-        $geo_keys = [
-            'telephone'   => $CONFIG['telephone'] ?? null,
-            'foundingDate' => $CONFIG['founded'] ?? null,
-            'priceRange'  => $CONFIG['price_range'] ?? null,
-            'address'     => $CONFIG['address'] ?? null,
-            'areaServed'  => $CONFIG['area_served'] ?? null,
-            'founder'     => isset($CONFIG['author'])
-                ? ['@type' => 'Person', 'name' => $CONFIG['author']] : null,
-            'sameAs'      => $CONFIG['same_as'] ?? null,
-        ];
-        foreach ($geo_keys as $k => $v) {
-            if ($v !== null) { $jsonld[$k] = $v; }
+        /* ---- [v2.5] Avis : FUSION dans le schéma d'entité $CONFIG['jsonld']
+           (déjà calculé plus haut). Un seul bloc LocalBusiness émis dans le
+           <head> par layout(), avec aggregateRating + review dedans —
+           fini le double bloc LocalBusiness concurrent de la v2.4. */
+        if ($reviews !== []) {
+            $avg = array_sum(array_column($reviews, 'rating')) / max(1, count($reviews));
+            $CONFIG['jsonld']['aggregateRating'] = ['@type' => 'AggregateRating',
+                'ratingValue' => round($avg, 1), 'reviewCount' => count($reviews)];
+            $CONFIG['jsonld']['review'] = array_map(fn($r) => [
+                '@type' => 'Review',
+                'author' => ['@type' => 'Person', 'name' => $r['author'] ?? 'Client Google'],
+                'reviewRating' => ['@type' => 'Rating', 'ratingValue' => (int) ($r['rating'] ?? 5)],
+                'datePublished' => $r['date'] ?? null,
+                'reviewBody' => $r['text'] ?? '',
+            ], array_slice($reviews, 0, 5));
         }
-        $jsonld_org = json_encode($jsonld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         file_put_contents("$out/index.html", layout(
             // SEO : title d'accueil dédié, configurable, sans toucher à la
             // marque (site_name sert au footer, au RSS, aux mentions légales).
             $CONFIG['home_title'] ?? $CONFIG['site_name'],
             $CONFIG['description'],
-            $hero . $body . '<script type="application/ld+json">' . $jsonld_org . '</script>',
+            $hero . $body . $reviews_html,
             $CONFIG,
             $homePage['image'] ? $CONFIG['site_url'] . '/assets/' . $homePage['image'] : null,
             '',
@@ -1406,7 +1521,9 @@ function build_site(string $name, string $siteDir): int
     // car la liste des liens légaux du footer en dépend.
     if (!$hasMlPage) {
     $owner = $CONFIG['author'];
-    $host = $CONFIG['host_name'];
+    // host_name optionnel (v2.4) : un site sans la clé retombe sur l'auteur,
+    // plus de warning « Undefined array key ».
+    $host = $CONFIG['host_name'] ?? $CONFIG['author'];
     $mail = $CONFIG['email'];
     $editor_status = $CONFIG['editor_status'] ?? "à titre personnel et non professionnel";
     $data_note = $CONFIG['legal_data_note']
@@ -1508,7 +1625,7 @@ HTML;
 
     /* ---- robots.txt ---- */
     file_put_contents("$out/robots.txt",
-        "User-agent: *\nDisallow: \nSitemap: " . $CONFIG['site_url'] . "/sitemap.xml\n");
+        "User-agent: *\nDisallow: /outils/\nSitemap: " . $CONFIG['site_url'] . "/sitemap.xml\n");
 
     echo "✔ site « $name » : " . count($articles) . ' article(s), '
        . count($pages) . ' page(s) — généré dans ' . $out . "\n";

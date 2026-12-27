@@ -53,6 +53,16 @@ header { position: relative; overflow: visible; }
 }
 .header-inner { min-height: 80px; }
 
+/* Brique avis : cards de citations + replier natif */
+.reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin: 1.5rem 0; }
+.review { margin: 0; padding: 1.2rem; border: 1px solid color-mix(in srgb, var(--ink) 15%, var(--bg));
+    border-radius: 1rem; background: var(--bg); }
+.review blockquote { margin: 0; }
+.review figcaption { margin-top: .8rem; font-size: .9rem; color: var(--muted); }
+.reviews-more summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.reviews-cta a { color: var(--accent); font-weight: 600; text-decoration: none; }
+@media (max-width: 800px) { .reviews-grid { grid-template-columns: 1fr; } }
+
 /* Footer : grand logo seul — font-size:0 efface le texte nu
    (« Le Bouche à ») ET le span, l'<img> garde ses dimensions propres */
 .foot-logo { font-size: 0; }

@@ -10,6 +10,8 @@ return [
     'home_title'  => 'Traiteur amuse-bouches à Vitré et Laval — Le Bouche à Oreille',
     'phone'     => '06 45 34 78 12',
     'phone_tel' => '+33645347812',
+    'google_place_id' => 'ChIJu--ly-AoCUgRgBrJamD41QI',
+    'review_url'      => 'https://search.google.com/local/writereview?placeid=ChIJu--ly-AoCUgRgBrJamD41QI',
 
     // Palette officielle du logo (clé 'theme' du builder)
     'theme' => [
@@ -38,7 +40,7 @@ return [
         ['label' => 'Contact',        'slug' => 'contact'],
     ],
 
-    'legal_line' => 'SIRET 892 172 826 00118 — Port-Brillet (53)',
+    'legal_line' => 'SIRET 519 979 058 00020 — Port-Brillet (53)',
 
     'css_files' => ['assets/css/site.css'],
 

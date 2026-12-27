@@ -26,7 +26,7 @@ return [
     'telephone'    => '+33688676946',
     'founded'      => '2026-12',
     'price_range'  => '€€',
-    'address'      => ['@type' => 'PostalAddress', 'addressLocality' => 'Vitré',
+    'address'      => ['@type' => 'PostalAddress', 'addressLocality' => 'Balazé',
                     'postalCode' => '35500', 'addressCountry' => 'FR'],
     'area_served'  => ['Vitré', 'Fougères', 'Rennes', 'Laval', 'Bretagne'],
     'same_as'      => ['https://github.com/Bazmati'],   // profils externes seulement
@@ -49,6 +49,7 @@ return [
         ['label' => 'À propos',   'slug' => 'about'],
         ['label' => 'Services',     'slug' => 'services'],
         ['label' => 'Expertise',     'slug' => 'referencement'],
+        ['label' => 'Audit CBOM',  'slug' => 'audit-cbom'],
         ['label' => 'Tarifs',       'slug' => 'tarifs'],
         ['label' => 'Réalisations', 'slug' => 'realisations'],
         ['label' => 'FAQ',         'slug' => 'faq'],
